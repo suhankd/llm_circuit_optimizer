@@ -1,0 +1,21 @@
+
+==============================================================================
+  BGR — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Reference voltage         mV                1175        1204        1200  PASS
+Temperature coefficient   ppm/C            44.13       22.07       <= 50  PASS
+Vref max over temp        mV                1177        1204        1200  PASS
+Vref min over temp        mV                1168        1200        1200  PASS
+Line regulation           mV/V             29.25        1.65        <= 1  FAIL
+PSRR at 100 Hz            dB               31.13       48.72       >= 40  PASS
+Output noise              uV               548.8       101.2      <= 100  FAIL
+Quiescent current         uA               83.36       34.29      <= 100  PASS
+Startup                   -                  YES         YES         YES  PASS
+Power                     uW                 150       61.73      <= 200  PASS
+------------------------------------------------------------------------------
+Specs met                 count                7           8          10
+Mean normalised score     0..1            0.6672      0.9450      1.0000
+==============================================================================

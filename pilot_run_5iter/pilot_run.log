@@ -1,0 +1,940 @@
+
+##############################################################################
+#  CIRCUIT 6 / 6  —  FIVE-STAGE RING OSCILLATOR
+##############################################################################
+
+[main] params snapshot -> ro_plots/params_initial.py
+-- nominal evaluation of the starting design --
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 222.866 MHz
+Frequency error    = 55.43 %
+Average power      = 15.03 uW
+Stage delay        = 448.7 ps
+Startup time       = 2.156 ns
+[ro_transient_analysis] plot saved -> ro_plots/initial_waveform.png
+[main] netlist saved -> ro_plots/ring_oscillator_initial.sp
+
+============================================================
+  RING OSCILLATOR ITERATION 1 / 5
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 222.866 MHz
+Frequency error    = 55.43 %
+Average power      = 15.03 uW
+Stage delay        = 448.7 ps
+Startup time       = 2.156 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_01_waveform.png
+Composite Reward R = 0.6667
+
+[llm_optimizer_ro] Iteration 1: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 1) [finish_reason=stop, reasoning_tokens~=1377] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.30
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 2 / 5
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 505.348 MHz
+Frequency error    = 1.07 %
+Average power      = 11.02 uW
+Stage delay        = 197.9 ps
+Startup time       = 0.927 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_02_waveform.png
+Composite Reward R = 0.9287
+
+[llm_optimizer_ro] Iteration 2: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 2) [finish_reason=stop, reasoning_tokens~=5783] ─
+Analyzing the iteration-2 waveform: full rail-to-rail swing, clean constant-amplitude oscillation after ~1 ns startup, symmetric rise/fall. The core ring is healthy — the only correction needed is a small frequency trim (505.3 → 500 MHz, i.e. slow the ring by ~1 %).
+
+Since `Wn` and `Wp` are already at the power-minimal balanced values (Wn at the 0.42 µm floor, Wp = 2·Wn for symmetric drive) and `Cload` is zero, the trims that would save additional power (shrinking Wp, dropping L) put frequency at risk at this reward level. Best use of this iteration: nail 500.0 MHz exactly by nudging L up a hair — this is the dominant term in the reward (`frequency_error` is two-sided; 1.07 % is worth ~0.045 of R). Power is already ~1 % of budget, so further marginal power cuts buy almost nothing.
+
+Using f ∝ 1/L² (per metrology note 7): L_new ≈ 0.30 · √(505.35/500) ≈ 0.3016 µm.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.3015
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 3 / 5
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 500.566 MHz
+Frequency error    = 0.11 %
+Average power      = 10.95 uW
+Stage delay        = 199.8 ps
+Startup time       = 0.936 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_03_waveform.png
+Composite Reward R = 0.9925
+
+[llm_optimizer_ro] Iteration 3: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 3) [finish_reason=stop, reasoning_tokens~=11629] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.3017
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 4 / 5
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.933 MHz
+Frequency error    = 0.01 %
+Average power      = 10.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.937 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_04_waveform.png
+Composite Reward R = 0.9991
+
+[llm_optimizer_ro] Iteration 4: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 4) [finish_reason=stop, reasoning_tokens~=6425] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.30168
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 5 / 5
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.996 MHz
+Frequency error    = 0.00 %
+Average power      = 10.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.937 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_05_waveform.png
+Composite Reward R = 1.0000
+
+[llm_optimizer_ro] Iteration 5: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 5) [finish_reason=stop, reasoning_tokens~=211] ─
+## Analysis
+
+The design has converged: **R = 1.0** with frequency error 0.00 %, power 10.94 uW (≪ 1000 uW limit), and startup 0.937 ns (≪ 10 ns).
+
+Waveform review:
+- **Oscillating** cleanly — rail-to-rail swing (~1.4 V pp), no attenuation, symmetric rise/fall (Wp/Wn = 2 is well balanced).
+- **Startup** is essentially immediate (few cycles), matching the 0.937 ns reading.
+- **Period is stable** across the full 60 ns window — no creeping or jitter.
+
+Because the frequency term is two-sided and the power term already saturates (10.94 uW vs 1000 uW budget), the reward is at its maximum. Any parameter change now carries downside risk: nudging `L` or widths would perturb the exactly-centered 500 MHz point, and shrinking widths further yields no reward benefit since power is already far under the cap. The correct move at iteration 5 is to **hold the converged point unchanged** and avoid regressing R below 1.0.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.30168
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+[llm_optimizer_ro] All iterations complete.
+Plots saved in : /home/royalewithcheese/Desktop/projects/equalizer_rl/ro_plots
+Final params   : /home/royalewithcheese/Desktop/projects/equalizer_rl/evaluation/params_ro.py
+
+-- nominal evaluation of the optimised design --
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.996 MHz
+Frequency error    = 0.00 %
+Average power      = 10.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.937 ns
+[ro_transient_analysis] plot saved -> ro_plots/final_waveform.png
+[main] params snapshot -> ro_plots/params_final.py
+[main] netlist saved -> ro_plots/ring_oscillator_optimized.sp
+
+==============================================================================
+  FIVE-STAGE RING OSCILLATOR — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Oscillation frequency     MHz              222.9         500         500  FAIL
+Frequency error           %                55.43   0.0007371        <= 5  PASS
+Average power             uW               15.03       10.94     <= 1000  PASS
+Startup time              ns               2.156      0.9373       <= 10  PASS
+Average stage delay       ps               448.7         200         200  FAIL
+------------------------------------------------------------------------------
+Specs met                 count                2           3           5
+Mean normalised score     0..1            0.4180      0.9999      1.0000
+==============================================================================
+
+[metric_report] report saved -> ro_plots/report.txt
+[metric_report] chart saved -> ro_plots/report.png
+
+##############################################################################
+#  CIRCUIT 4 / 6  —  TWO-STAGE OTA
+##############################################################################
+
+[main] params snapshot -> ota_plots/params_initial.py
+-- nominal evaluation of the starting design --
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = 76.17 dB
+Unity-gain BW      = 41.111 MHz
+Phase margin       = 57.48 deg
+Open-loop f3dB     = 7.943 kHz
+[ota_frequency_response] plot saved -> ota_plots/initial_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 40.236 V/us
+Slew rate (fall)   = 21.059 V/us
+Slew rate (worst)  = 21.059 V/us
+Settling time      = 103.090 ns
+[ota_transient_analysis] plot saved -> ota_plots/initial_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 1.1322 Vpp (0.082 V to 1.214 V)
+Supply current     = 129.42 uA
+Power              = 232.95 uW
+[ota_dc_analysis] plot saved -> ota_plots/initial_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 258.67 uV RMS (10 Hz to 1e+08 Hz)
+[main] netlist saved -> ota_plots/ota_initial.sp
+
+============================================================
+  OTA ITERATION 1 / 5
+============================================================
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = 76.17 dB
+Unity-gain BW      = 41.111 MHz
+Phase margin       = 57.48 deg
+Open-loop f3dB     = 7.943 kHz
+[ota_frequency_response] plot saved -> ota_plots/iter_01_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 40.236 V/us
+Slew rate (fall)   = 21.059 V/us
+Slew rate (worst)  = 21.059 V/us
+Settling time      = 103.090 ns
+[ota_transient_analysis] plot saved -> ota_plots/iter_01_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 1.1322 Vpp (0.082 V to 1.214 V)
+Supply current     = 129.42 uA
+Power              = 232.95 uW
+[ota_dc_analysis] plot saved -> ota_plots/iter_01_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 258.67 uV RMS (10 Hz to 1e+08 Hz)
+Composite Reward R = 0.9143
+
+[llm_optimizer_ota] Iteration 1: sending Bode + step + buffer plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 1) [finish_reason=stop, reasoning_tokens~=3068] ─
+Analyzing the three plots:
+
+- **Bode**: PM = 57.5° (just short of 60°). The phase is already ~‑90° at crossover with the second pole rolling it further — modestly widening the gm6/UGB ratio (or trimming Rz toward 1/gm6) will recover the ~3° needed.
+- **Step**: Slew is fast (21 V/µs, big margin), so settling (103 ns) is bandwidth/ring-limited, not slew-limited — higher UGB with a well-placed second pole fixes both PM and settling together.
+- **Noise (258 µV)** is the dominant failure. Power is only 233 µW of a 1000 µW budget, so I have ~4× current headroom to spend. Noise is set by gm1 (thermal) and W·L (flicker), so I raise both: bigger input area (flicker ↓) and more tail current (gm1 ↑). To keep PM, I scale gm6 (W_2nd, W_cs) and slightly raise Cc, and reduce Rz to ~1/gm6.
+- **Swing** is comfortable (1.13 Vpp vs 0.8); I keep L_cs = 0.5 so the larger stage‑2 current does not raise Vdsat and eat swing.
+
+Trade-off: I spend power (233→~470 µW) to buy noise and gm1, and raise Cc to trade some UGB margin for phase margin.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class OTAParams:
+
+    W_in: float = 90.0
+    L_in: float = 1.8
+
+    W_mir: float = 10.0
+    L_mir: float = 1.0
+
+    W_tail: float = 45.0
+    L_tail: float = 1.0
+
+    W_bias: float = 10.0
+    L_bias: float = 1.0
+
+    W_2nd: float = 70.0
+    L_2nd: float = 0.5
+
+    W_cs: float = 90.0
+    L_cs: float = 0.5
+
+    Ibias: float = 18.0e-6
+
+    Cc: float = 1.6e-12
+    Rz: float = 1.0e3
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ota] params_ota.py updated.
+
+
+============================================================
+  OTA ITERATION 2 / 5
+============================================================
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = 75.95 dB
+Unity-gain BW      = 64.077 MHz
+Phase margin       = 58.39 deg
+Open-loop f3dB     = 11.482 kHz
+[ota_frequency_response] plot saved -> ota_plots/iter_02_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 8.946 V/us
+Slew rate (fall)   = 34.139 V/us
+Slew rate (worst)  = 8.946 V/us
+Settling time      = 225.950 ns
+[ota_transient_analysis] plot saved -> ota_plots/iter_02_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 1.0409 Vpp (0.013 V to 1.054 V)
+Supply current     = 307.79 uA
+Power              = 554.02 uW
+[ota_dc_analysis] plot saved -> ota_plots/iter_02_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 179.57 uV RMS (10 Hz to 1e+08 Hz)
+Composite Reward R = 0.8584
+
+[llm_optimizer_ota] Iteration 2: sending Bode + step + buffer plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 2) [finish_reason=stop, reasoning_tokens~=13034] ─
+## Analysis of iteration 2
+
+**Composite reward decomposition** (R = mean of `min(ratio,1)` over the 8 specs) reproduces R = 0.858 exactly:
+- settling 100/226 = **0.44** (biggest loss), noise 100/180 = **0.56**, SR 8.9/10 = 0.90, PM 58.4/60 = 0.97.
+
+**Root cause across the failing metrics (from the three plots):**
+- The **step response settles to ~1.7 V for a 1.2 V input** and only tracks up to ~1.05 V (see DC transfer: sharp jump to the rail at vin ≈ 1.05 V). This is the input common-mode limit of the NMOS pair: `Vcm_max ≈ Vx + Vth`, where `Vx = Vth6 + Vov6` is the shared first-stage/second-stage node. Small `Vov6` (large `W_2nd`) pins `Vx` low → buffer saturates on the 0.6→1.2 step → the slow "creep" to the clipped value is what inflates settling (226 ns) and drags the worst-case SR (8.9 V/µs).
+- **Phase margin margin is thin** because UGB (64 MHz) sits close to the second pole.
+
+**Strategy (explicit trade):** spend UGB (currently 3× over the 20 MHz floor) and some power budget (554→~750 µW) to **raise `Vov6`** (smaller `W_2nd`, more stage-2 current) so the buffer tracks to ≈1.2 V → kills the saturation tail (settling + SR). Protect PM by lowering UGB with a larger `Cc` (fp2/UGB ≈ 2.5). Improve noise via larger input area and higher `gm1` (more tail current). Set `Rz ≈ 1/gm6` to null the RHP zero.
+
+Key numbers I'm targeting: `I2 ≈ 214 µA`, `gm6 ≈ 2.3 mS`, `Vov6 ≈ 0.18 V` → `Vcm_max ≈ 1.18 V`; `gm1 ≈ 1.4 mS`, `Cc = 3 pF` → UGB ≈ 74 MHz, fp2 ≈ 185 MHz.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class OTAParams:
+
+    W_in: float = 100.0
+    L_in: float = 2.0
+
+    W_mir: float = 18.0
+    L_mir: float = 1.0
+
+    W_tail: float = 50.0
+    L_tail: float = 1.0
+
+    W_bias: float = 8.0
+    L_bias: float = 1.0
+
+    W_2nd: float = 18.0
+    L_2nd: float = 0.5
+
+    W_cs: float = 95.0
+    L_cs: float = 0.5
+
+    Ibias: float = 18.0e-6
+
+    Cc: float = 3.0e-12
+    Rz: float = 420.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ota] params_ota.py updated.
+
+
+============================================================
+  OTA ITERATION 3 / 5
+============================================================
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = 50.82 dB
+Unity-gain BW      = 40.036 MHz
+Phase margin       = 25.85 deg
+Open-loop f3dB     = 125.893 kHz
+[ota_frequency_response] plot saved -> ota_plots/iter_03_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 15.622 V/us
+Slew rate (fall)   = 18.698 V/us
+Slew rate (worst)  = 15.622 V/us
+Settling time      = 91.310 ns
+[ota_transient_analysis] plot saved -> ota_plots/iter_03_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 0.9135 Vpp (0.012 V to 0.925 V)
+Supply current     = 416.94 uA
+Power              = 750.50 uW
+[ota_dc_analysis] plot saved -> ota_plots/iter_03_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 385.84 uV RMS (10 Hz to 1e+08 Hz)
+Composite Reward R = 0.8171
+
+[llm_optimizer_ota] Iteration 3: sending Bode + step + buffer plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 3) [finish_reason=stop, reasoning_tokens~=5403] ─
+## Analysis of iteration 3
+
+**Bode plot:** PM = 25.9° at UGB = 40 MHz. Phase crosses −120° around 5 MHz, so the second pole/zero interaction is dragging phase down well before our crossover. With UGB at 2× the target, we have bandwidth headroom to spend on PM.
+
+**Step response:** Ringing confirmed (underdamped, PM too low). Slewing is fine (15 V/µs).
+
+**DC transfer:** Good swing, no issue.
+
+**Key problems (in priority):**
+1. **PM 26° → 60°** — reduce UGB (raise `Cc`), boost `gm6` (raise `W_2nd`).
+2. **Gain 51 → 60 dB** — lengthen `L_in`, `L_mir`, `L_cs`, `L_2nd`; widen `W_2nd` (area ↑ → both gain and gm6 ↑).
+3. **Noise** — partially helped by larger `L_in` and slightly higher `Ibias`; likely still fails but reduce the delta.
+
+**Trade I'm making:** The 750 µW budget lets me bump `Ibias` to 22 µA (758 µW → ~780 µW) without exceeding 1 mW. That buys slightly lower input noise and slightly higher gm6, at essentially no cost to specs.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class OTAParams:
+
+    W_in: float = 100.0
+    L_in: float = 3.0
+
+    W_mir: float = 20.0
+    L_mir: float = 2.0
+
+    W_tail: float = 50.0
+    L_tail: float = 1.5
+
+    W_bias: float = 8.0
+    L_bias: float = 1.0
+
+    W_2nd: float = 45.0
+    L_2nd: float = 0.8
+
+    W_cs: float = 95.0
+    L_cs: float = 1.0
+
+    Ibias: float = 22.0e-6
+
+    Cc: float = 5.0e-12
+    Rz: float = 380.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ota] params_ota.py updated.
+
+
+============================================================
+  OTA ITERATION 4 / 5
+============================================================
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = 71.83 dB
+Unity-gain BW      = 23.889 MHz
+Phase margin       = 44.19 deg
+Open-loop f3dB     = 6.310 kHz
+[ota_frequency_response] plot saved -> ota_plots/iter_04_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 4.183 V/us
+Slew rate (fall)   = 15.026 V/us
+Slew rate (worst)  = 4.183 V/us
+Settling time      = 295.100 ns
+[ota_transient_analysis] plot saved -> ota_plots/iter_04_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 0.9305 Vpp (0.013 V to 0.943 V)
+Supply current     = 405.82 uA
+Power              = 730.47 uW
+[ota_dc_analysis] plot saved -> ota_plots/iter_04_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 390.59 uV RMS (10 Hz to 1e+08 Hz)
+Composite Reward R = 0.7187
+
+[llm_optimizer_ota] Iteration 4: sending Bode + step + buffer plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 4) [finish_reason=stop, reasoning_tokens~=8030] ─
+Looking at the three plots together:
+
+**Key diagnosis:**
+- **Bode:** Gain is fine (71.8 dB, big margin). The phase already sits at −85°–−90° through midband and then falls to −135° at the 24 MHz crossover → a **second pole is sitting close to UGB**, and the Miller zero is not helping. PM 44° confirms it.
+- **Step:** A slow, linear ramp → **slew-limited** (SR 4.2 V/us ≈ I_tail/Cc), plus mild ringing from low PM. Slow slew + low PM = 295 ns settling.
+- **DC transfer:** Swing is fine (0.93 Vpp), power is fine (730 µW → headroom to ~1 mW), gain has 11 dB of margin.
+
+**Trade-off decision:** I will spend the ~270 µW power headroom and ~8 dB of gain margin to buy slew rate, phase margin, and noise. The levers:
+1. **Raise tail current hard** (W_tail 50→100) — improves SR, raises gm1 (noise), and pushes the input-stage/mirror pole up.
+2. **Raise gm6** (W_2nd 45→80, L_2nd 0.8→0.6, W_cs trimmed to keep power) — pushes the output pole well above UGB and helps PM.
+3. **Feed the extra current from Ibias**, keeping W_cs modest so total power stays <1 mW (≈983 µW).
+4. **Slightly larger Cc (5.0→5.8 pF)** to keep the new (higher) gm1 from pushing UGB so far that PM collapses — this is the price paid in SR.
+5. **Rz 380→650** to move the Miller zero to the LHP (cleaner cancellation).
+6. Longer L_cs to protect gain against the higher currents.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class OTAParams:
+
+    W_in: float = 100.0
+    L_in: float = 3.0
+
+    W_mir: float = 20.0
+    L_mir: float = 2.0
+
+    W_tail: float = 100.0
+    L_tail: float = 1.5
+
+    W_bias: float = 8.0
+    L_bias: float = 1.0
+
+    W_2nd: float = 80.0
+    L_2nd: float = 0.6
+
+    W_cs: float = 60.0
+    L_cs: float = 1.3
+
+    Ibias: float = 26.0e-6
+
+    Cc: float = 5.8e-12
+    Rz: float = 650.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ota] params_ota.py updated.
+
+
+============================================================
+  OTA ITERATION 5 / 5
+============================================================
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = -16.72 dB
+Unity-gain BW      = 0.000 MHz
+Phase margin       = 0.00 deg
+Open-loop f3dB     = 6025.596 kHz
+[ota_frequency_response] plot saved -> ota_plots/iter_05_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 27.729 V/us
+Slew rate (fall)   = 15.137 V/us
+Slew rate (worst)  = 15.137 V/us
+Settling time      = 299.900 ns
+[ota_transient_analysis] plot saved -> ota_plots/iter_05_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 0.7595 Vpp (0.014 V to 0.773 V)
+Supply current     = 460.62 uA
+Power              = 829.12 uW
+[ota_dc_analysis] plot saved -> ota_plots/iter_05_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 474.86 uV RMS (10 Hz to 1e+08 Hz)
+Composite Reward R = 0.4367
+
+[llm_optimizer_ota] Iteration 5: sending Bode + step + buffer plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 5) [finish_reason=stop, reasoning_tokens~=11195] ─
+Looking at the three plots, the story is clear:
+
+1. **DC gain (-16.7 dB)**: The amplifier isn't even operating — this is a *broken operating point*, not just a low-gain design.
+2. **Buffer DC transfer**: The buffer only tracks from 0 → 0.76 V, then *snaps* to the top rail (1.75 V) and stays there. This is the signature of a **PMOS input pair whose input common-mode range tops out around 0.8 V** — exactly where it breaks. But the spec places `vcm = 0.9 V` and the step goes to 1.2 V, so the amplifier is biased *outside* its own input range. That is why open-loop gain collapses to ~0 and UGB reads 0.
+3. **Step response**: The output slams to 1.75 V at the top of the step because the input pair turns off above ~0.8 V and feedback is lost.
+
+**Root cause:** The tail overdrive and input overdrive are huge (`L_tail = 1.5`, `L_in = 3` with a 33× tail mirror ratio → overdrives ~0.5 V each), so the pair-source node sits too low and the input CM range dies at ~0.8 V.
+
+**Fix strategy (spend power/area to buy headroom):**
+- Shrink `L_tail` and reference overdrive, raise `W_bias/L_bias` so the tail `Vdsat` collapses → pair-source rises to ≈1.7 V.
+- Raise `W_in/L_in` and lower the tail current so the input `Vov` drops to ≈0.1 V ⇒ input-CM ceiling ⇒ **~1.2 V** (covers `vcm = 0.9` with margin, and widens the buffer tracking region past 0.8 Vpp).
+- Keep the second stage moderately sized for `gm6 ≈ 1.2 mA/V` (second pole ≈ 100 MHz) with `Cc = 3 pF` giving UGB ≈ 30 MHz and good PM.
+- `Rz ≈ 1/gm6` to kill the RHP zero.
+
+This trades a small amount of bias current headroom (all still well under 1 mW) for a working bias point, which is prerequisite for *every* other spec.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class OTAParams:
+
+    W_in: float = 100.0
+    L_in: float = 1.0
+
+    W_mir: float = 60.0
+    L_mir: float = 1.5
+
+    W_tail: float = 100.0
+    L_tail: float = 0.5
+
+    W_bias: float = 100.0
+    L_bias: float = 1.0
+
+    W_2nd: float = 100.0
+    L_2nd: float = 0.6
+
+    W_cs: float = 100.0
+    L_cs: float = 0.4
+
+    Ibias: float = 30.0e-6
+
+    Cc: float = 3.0e-12
+    Rz: float = 800.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ota] params_ota.py updated.
+
+
+[llm_optimizer_ota] All iterations complete.
+Plots saved in : /home/royalewithcheese/Desktop/projects/equalizer_rl/ota_plots
+Final params   : /home/royalewithcheese/Desktop/projects/equalizer_rl/evaluation/params_ota.py
+
+-- nominal evaluation of the optimised design --
+
+[llm_optimizer_ota] Running ota_frequency_response()…
+DC gain            = 78.21 dB
+Unity-gain BW      = 13.595 MHz
+Phase margin       = 24.74 deg
+Open-loop f3dB     = 1.820 kHz
+[ota_frequency_response] plot saved -> ota_plots/final_bode.png
+[llm_optimizer_ota] Running ota_transient_analysis()…
+Slew rate (rise)   = 7.718 V/us
+Slew rate (fall)   = 6.556 V/us
+Slew rate (worst)  = 6.556 V/us
+Settling time      = 299.900 ns
+[ota_transient_analysis] plot saved -> ota_plots/final_step.png
+[llm_optimizer_ota] Running ota_dc_analysis()…
+Output swing       = 1.2880 Vpp (0.015 V to 1.303 V)
+Supply current     = 78.86 uA
+Power              = 141.94 uW
+[ota_dc_analysis] plot saved -> ota_plots/final_buffer.png
+[llm_optimizer_ota] Running ota_input_referred_noise()…
+Input-referred noise = 462.37 uV RMS (10 Hz to 1e+08 Hz)
+[main] params snapshot -> ota_plots/params_final.py
+[main] netlist saved -> ota_plots/ota_optimized.sp
+
+==============================================================================
+  TWO-STAGE OTA — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+DC gain                   dB               76.17       78.21       >= 60  PASS
+Unity-gain bandwidth      MHz              41.11       13.59       >= 20  FAIL
+Phase margin              deg              57.48       24.74       >= 60  FAIL
+Slew rate                 V/us             21.06       6.556       >= 10  FAIL
+Settling time             ns               103.1       299.9      <= 100  FAIL
+Input-referred noise      uV               258.7       462.4      <= 100  FAIL
+Output swing              Vpp              1.132       1.288      >= 0.8  PASS
+Power                     uW                 233       141.9     <= 1000  PASS
+------------------------------------------------------------------------------
+Specs met                 count                5           3           8
+Mean normalised score     0..1            0.9143      0.6622      1.0000
+==============================================================================
+
+[metric_report] report saved -> ota_plots/report.txt
+[metric_report] chart saved -> ota_plots/report.png
+
+##############################################################################
+#  CIRCUIT 5 / 6  —  STRONGARM DYNAMIC COMPARATOR
+##############################################################################
+
+[main] params snapshot -> comparator_plots/params_initial.py
+-- nominal evaluation of the starting design --
+
+[llm_optimizer_comparator] Running comparator_both_polarities()…
+-- positive input differential --
+Vin diff           = +10.00 mV
+Propagation delay  = 463.6 ps
+Reset time         = 310.3 ps
+Average power      = 34.434 uW
+Energy/comparison  = 68.869 fJ
+Decision           = outp high [CORRECT]
+[comparator_transient_analysis] plot saved -> comparator_plots/initial_transient.png
+-- negative input differential --
+Vin diff           = -10.00 mV
+Propagation delay  = 463.6 ps
+Reset time         = 310.3 ps
+Average power      = 34.434 uW
+Energy/comparison  = 68.869 fJ
+Decision           = outn high [CORRECT]
+Worst-case delay   = 463.6 ps
+Worst-case reset   = 310.3 ps
+Both polarities    = RESOLVED CORRECTLY
+[llm_optimizer_comparator] Running comparator_offset_analysis()…
+Input-referred offset = 0.1953 mV
+[comparator_offset_analysis] plot saved -> comparator_plots/initial_offset.png
+[llm_optimizer_comparator] Running comparator_input_referred_noise()…
+Input-referred noise = 1.1973 mV RMS (1e+07 Hz to 1e+10 Hz)
+[main] netlist saved -> comparator_plots/comparator_initial.sp
+
+============================================================
+  COMPARATOR ITERATION 1 / 5
+============================================================
+
+[llm_optimizer_comparator] Running comparator_both_polarities()…
+-- positive input differential --
+Vin diff           = +10.00 mV
+Propagation delay  = 463.6 ps
+Reset time         = 310.3 ps
+Average power      = 34.434 uW
+Energy/comparison  = 68.869 fJ
+Decision           = outp high [CORRECT]
+[comparator_transient_analysis] plot saved -> comparator_plots/iter_01_transient.png
+-- negative input differential --
+Vin diff           = -10.00 mV
+Propagation delay  = 463.6 ps
+Reset time         = 310.3 ps
+Average power      = 34.434 uW
+Energy/comparison  = 68.869 fJ
+Decision           = outn high [CORRECT]
+Worst-case delay   = 463.6 ps
+Worst-case reset   = 310.3 ps
+Both polarities    = RESOLVED CORRECTLY
+[llm_optimizer_comparator] Running comparator_offset_analysis()…
+Input-referred offset = 0.1953 mV
+[comparator_offset_analysis] plot saved -> comparator_plots/iter_01_offset.png
+[llm_optimizer_comparator] Running comparator_input_referred_noise()…
+Input-referred noise = 1.1973 mV RMS (1e+07 Hz to 1e+10 Hz)
+Composite Reward R = 0.9670
+
+[llm_optimizer_comparator] Iteration 1: sending transient + offset plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 1) [finish_reason=stop, reasoning_tokens~=398] ─
+## Analysis
+
+- **Delay (464 ps), reset (310 ps), offset (0.20 mV), power/energy** all pass with comfortable margin — no reason to touch the precharge sizing much.
+- **Only failure: input-referred noise = 1.20 mV RMS vs. 1.0 mV target.** Need roughly a 1.2× reduction in RMS noise → about 1.4× more capacitance at the integrating nodes (dp/dn ≈ outp/outn) plus more input-pair gm.
+- The transient plot confirms clean full-rail precharge, hard regeneration, and full separation at the 0.6 V threshold — the topology and the reset path are healthy. The decision boundary is essentially ideal (0.195 mV flip point, sharp single transition), so there is **no asymmetry to fix**; the sole lever left is area at the integrating nodes.
+
+## Changes (targeted, noise-focused)
+
+1. **W_in 8 → 24 µm** — the input pair drains sit directly on the integrating nodes, so this raises Cx and gm_in together: the dominant, cheapest noise lever, and it also shortens integration delay.
+2. **W_nl 4 → 6, W_pl 4 → 5** — slightly stronger latch to keep the regeneration phase short so the extra node capacitance does not push delay toward 500 ps.
+3. **W_clk 10 → 12** — a bit more tail current to preserve the integration speed with the larger input pair (headroom still OK at vcm = 0.8 V).
+4. **W_pre 2 → 3, W_prex 1 → 1.5** — compensates reset for the added device capacitance; reset has 190 ps of margin to spend.
+5. **Cload unchanged** — it is on the output nodes; noise is already being reduced more efficiently by W_in without paying the full delay penalty of a large explicit load.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ComparatorParams:
+
+    W_clk: float = 12.0
+    L_clk: float = 0.15
+
+    W_in: float = 24.0
+    L_in: float = 0.15
+
+    W_nl: float = 6.0
+    L_nl: float = 0.15
+
+    W_pl: float = 5.0
+    L_pl: float = 0.15
+
+    W_pre: float = 3.0
+    L_pre: float = 0.15
+
+    W_prex: float = 1.5
+
+    Cload: float = 5.0e-15
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_comparator] params_comparator.py updated.
+
+
+============================================================
+  COMPARATOR ITERATION 2 / 5
+============================================================
+
+[llm_optimizer_comparator] Running comparator_both_polarities()…
+-- positive input differential --
+Vin diff           = +10.00 mV
+Propagation delay  = 273.6 ps
+Reset time         = 299.7 ps
+Average power      = 58.286 uW
+Energy/comparison  = 116.571 fJ
+Decision           = outp high [CORRECT]
+[comparator_transient_analysis] plot saved -> comparator_plots/iter_02_transient.png
+-- negative input differential --
+Vin diff           = -10.00 mV
+Propagation delay  = 273.6 ps
+Reset time         = 299.7 ps
+Average power      = 58.286 uW
+Energy/comparison  = 116.571 fJ
+Decision           = outn high [CORRECT]
+Worst-case delay   = 273.6 ps
+Worst-case reset   = 299.7 ps
+Both polarities    = RESOLVED CORRECTLY
+[llm_optimizer_comparator] Running comparator_offset_analysis()…
+Input-referred offset = 0.1953 mV
+[comparator_offset_analysis] plot saved -> comparator_plots/iter_02_offset.png
+[llm_optimizer_comparator] Running comparator_input_referred_noise()…
+Input-referred noise = 0.7646 mV RMS (1e+07 Hz to 1e+10 Hz)
+Composite Reward R = 1.0000
+
+[llm_optimizer_comparator] Iteration 2: sending transient + offset plots and metrics to DeepSeek…
+
+── DeepSeek (iteration 2) [finish_reason=stop, reasoning_tokens~=397] ─
+## Analysis
+
+Both plots confirm an essentially ideal operating point:
+
+- **Transient**: outputs precharge fully to ~1.28 V (above rail via bootstrap), reset cleanly to ~0 V, differential crosses the 0.6 V threshold ~274 ps after the clock edge, and the latch fully regenerates each cycle. Reset (~300 ps) comfortably precedes the next evaluate phase.
+- **Decision boundary**: offset = 0.195 mV — negligible systematic offset, symmetric halves.
+- **Metrics vs. spec**: delay 55% of budget, reset 60%, noise **76%** (tightest margin), energy 58%, power 58%. Every metric passes with margin and **R = 1.00 (ceiling)**.
+
+Since the composite reward is already pinned at its maximum of 1.0, the correct strategy is **not to chase more speed or less energy** (no reward gain, only regression risk). The only worthwhile action is to guard the weakest margin — noise (0.765 mV vs. 1 mV) — without disturbing what already works. A modest increase in `W_in` raises the integrating-node capacitance `Cx` and lowers input-referred noise, with ample energy headroom (117 fJ of a 200 fJ budget). All other parameters are left untouched to preserve the 274 ps delay, 300 ps reset, and 0.19 mV offset.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ComparatorParams:
+
+    W_clk: float = 12.0
+    L_clk: float = 0.15
+
+    W_in: float = 28.0
+    L_in: float = 0.15
+
+    W_nl: float = 6.0
+    L_nl: float = 0.15
+
+    W_pl: float = 5.0
+    L_pl: float = 0.15
+
+    W_pre: float = 3.0
+    L_pre: float = 0.15
+
+    W_prex: float = 1.5
+
+    Cload: float = 5.0e-15
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_comparator] params_comparator.py updated.
+
+
+============================================================
+  COMPARATOR ITERATION 3 / 5
+============================================================
+
+[llm_optimizer_comparator] Running comparator_both_polarities()…
+-- positive input differential --
+Vin diff           = +10.00 mV
+Propagation delay  = 258.4 ps
+Reset time         = 310.3 ps
+Average power      = 62.007 uW
+Energy/comparison  = 124.013 fJ
+Decision           = outp high [CORRECT]
+[comparator_transient_analysis] plot saved -> comparator_plots/iter_03_transient.png
+-- negative input differential --
+Vin diff           = -10.00 mV
+Propagation delay  = 258.4 ps
+Reset time         = 310.3 ps
+Average power      = 62.007 uW
+Energy/comparison  = 124.013 fJ
+Decision           = outn high [CORRECT]
+Worst-case delay   = 258.4 ps
+Worst-case reset   = 310.3 ps
+Both polarities    = RESOLVED CORRECTLY
+[llm_optimizer_comparator] Running comparator_offset_analysis()…

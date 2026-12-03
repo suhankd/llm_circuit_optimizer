@@ -1,0 +1,116 @@
+
+==== PVT sweep: initial  {'Wn': 1.0, 'Wp': 2.0, 'L': 0.4, 'Cload': 1e-15} ====
+
+tt 1.14 V  -40 C  f =    0.000 MHz  P =    0.00 uW
+tt 1.14 V   25 C  f =  153.724 MHz  P =    9.14 uW
+tt 1.14 V  125 C  f =  275.760 MHz  P =   17.98 uW
+tt 1.20 V  -40 C  f =  119.295 MHz  P =    7.47 uW
+tt 1.20 V   25 C  f =  217.300 MHz  P =   14.74 uW
+tt 1.20 V  125 C  f =  326.539 MHz  P =   24.20 uW
+tt 1.26 V  -40 C  f =  191.592 MHz  P =   13.72 uW
+tt 1.26 V   25 C  f =  286.740 MHz  P =   21.93 uW
+tt 1.26 V  125 C  f =  381.702 MHz  P =   37.73 uW
+ss 1.14 V  -40 C  f =    0.000 MHz  P =    0.00 uW
+ss 1.14 V   25 C  f =  107.103 MHz  P =    6.15 uW
+ss 1.14 V  125 C  f =  203.719 MHz  P =   13.13 uW
+ss 1.20 V  -40 C  f =   73.653 MHz  P =    4.54 uW
+ss 1.20 V   25 C  f =  153.145 MHz  P =   10.26 uW
+ss 1.20 V  125 C  f =  247.432 MHz  P =   18.03 uW
+ss 1.26 V  -40 C  f =  125.360 MHz  P =    8.98 uW
+ss 1.26 V   25 C  f =  209.520 MHz  P =   15.82 uW
+ss 1.26 V  125 C  f =  288.656 MHz  P =   23.77 uW
+ff 1.14 V  -40 C  f =  105.407 MHz  P =    5.74 uW
+ff 1.14 V   25 C  f =  217.123 MHz  P =   13.15 uW
+ff 1.14 V  125 C  f =  356.371 MHz  P =   23.69 uW
+ff 1.20 V  -40 C  f =  182.032 MHz  P =   11.53 uW
+ff 1.20 V   25 C  f =  294.047 MHz  P =   20.31 uW
+ff 1.20 V  125 C  f =  419.166 MHz  P =   31.46 uW
+ff 1.26 V  -40 C  f =  271.329 MHz  P =   19.71 uW
+ff 1.26 V   25 C  f =  376.120 MHz  P =   29.27 uW
+ff 1.26 V  125 C  f =  481.828 MHz  P =   40.54 uW
+sf 1.14 V  -40 C  f =    0.000 MHz  P =    0.00 uW
+sf 1.14 V   25 C  f =  106.779 MHz  P =    6.25 uW
+sf 1.14 V  125 C  f =  218.743 MHz  P =   14.63 uW
+sf 1.20 V  -40 C  f =   70.351 MHz  P =    4.46 uW
+sf 1.20 V   25 C  f =  154.824 MHz  P =   10.71 uW
+sf 1.20 V  125 C  f =  273.248 MHz  P =   20.43 uW
+sf 1.26 V  -40 C  f =  122.798 MHz  P =    9.10 uW
+sf 1.26 V   25 C  f =  214.925 MHz  P =   16.80 uW
+sf 1.26 V  125 C  f =  320.227 MHz  P =   27.11 uW
+fs 1.14 V  -40 C  f =  107.576 MHz  P =    5.78 uW
+fs 1.14 V   25 C  f =  205.342 MHz  P =   12.05 uW
+fs 1.14 V  125 C  f =  299.502 MHz  P =   19.42 uW
+fs 1.20 V  -40 C  f =  178.705 MHz  P =   11.13 uW
+fs 1.20 V   25 C  f =  271.350 MHz  P =   18.19 uW
+fs 1.20 V  125 C  f =  351.903 MHz  P =   25.77 uW
+fs 1.26 V  -40 C  f =  257.469 MHz  P =   18.41 uW
+fs 1.26 V   25 C  f =  339.742 MHz  P =   25.79 uW
+fs 1.26 V  125 C  f =  404.698 MHz  P =   33.24 uW
+Nominal frequency  = 217.300 MHz
+Frequency spread   = 70.351 to 481.828 MHz
+PVT variation      = 189.36 %
+[ro_pvt_analysis] plot saved -> ro_plots/initial_pvt_heatmap.png
+
+==== PVT sweep: final  {'Wn': 0.42, 'Wp': 0.42, 'L': 0.30088, 'Cload': 0.0} ====
+
+tt 1.14 V  -40 C  f =  252.973 MHz  P =    3.34 uW
+tt 1.14 V   25 C  f =  391.666 MHz  P =    5.51 uW
+tt 1.14 V  125 C  f =  562.789 MHz  P =    8.51 uW
+tt 1.20 V  -40 C  f =  361.657 MHz  P =    5.44 uW
+tt 1.20 V   25 C  f =  495.577 MHz  P =    7.87 uW
+tt 1.20 V  125 C  f =  652.819 MHz  P =   11.08 uW
+tt 1.26 V  -40 C  f =  479.687 MHz  P =    8.16 uW
+tt 1.26 V   25 C  f =  603.535 MHz  P =   10.73 uW
+tt 1.26 V  125 C  f =  744.933 MHz  P =   14.07 uW
+ss 1.14 V  -40 C  f =  149.036 MHz  P =    1.82 uW
+ss 1.14 V   25 C  f =  250.004 MHz  P =    3.22 uW
+ss 1.14 V  125 C  f =  372.018 MHz  P =    5.15 uW
+ss 1.20 V  -40 C  f =  224.108 MHz  P =    3.11 uW
+ss 1.20 V   25 C  f =  321.719 MHz  P =    4.71 uW
+ss 1.20 V  125 C  f =  437.032 MHz  P =    6.81 uW
+ss 1.26 V  -40 C  f =  310.056 MHz  P =    4.84 uW
+ss 1.26 V   25 C  f =  400.282 MHz  P =    6.56 uW
+ss 1.26 V  125 C  f =  503.473 MHz  P =    8.76 uW
+ff 1.14 V  -40 C  f =  391.616 MHz  P =    5.65 uW
+ff 1.14 V   25 C  f =  574.539 MHz  P =    8.73 uW
+ff 1.14 V  125 C  f =  794.141 MHz  P =   12.94 uW
+ff 1.20 V  -40 C  f =  536.482 MHz  P =    8.74 uW
+ff 1.20 V   25 C  f =  706.082 MHz  P =   12.09 uW
+ff 1.20 V  125 C  f =  907.679 MHz  P =   16.56 uW
+ff 1.26 V  -40 C  f =  683.468 MHz  P =   12.58 uW
+ff 1.26 V   25 C  f =  838.716 MHz  P =   16.10 uW
+ff 1.26 V  125 C  f = 1019.744 MHz  P =   21.87 uW
+sf 1.14 V  -40 C  f =  151.525 MHz  P =    2.09 uW
+sf 1.14 V   25 C  f =  263.320 MHz  P =    3.77 uW
+sf 1.14 V  125 C  f =  417.971 MHz  P =    6.42 uW
+sf 1.20 V  -40 C  f =  233.149 MHz  P =    3.59 uW
+sf 1.20 V   25 C  f =  346.506 MHz  P =    5.57 uW
+sf 1.20 V  125 C  f =  491.579 MHz  P =    8.50 uW
+sf 1.26 V  -40 C  f =  320.367 MHz  P =    5.60 uW
+sf 1.26 V   25 C  f =  429.735 MHz  P =    7.79 uW
+sf 1.26 V  125 C  f =  571.449 MHz  P =   10.95 uW
+fs 1.14 V  -40 C  f =  360.418 MHz  P =    4.65 uW
+fs 1.14 V   25 C  f =  478.523 MHz  P =    6.55 uW
+fs 1.14 V  125 C  f =  599.645 MHz  P =    8.80 uW
+fs 1.20 V  -40 C  f =  480.681 MHz  P =    7.07 uW
+fs 1.20 V   25 C  f =  585.711 MHz  P =    9.08 uW
+fs 1.20 V  125 C  f =  690.990 MHz  P =   11.40 uW
+fs 1.26 V  -40 C  f =  608.345 MHz  P =   10.11 uW
+fs 1.26 V   25 C  f =  696.016 MHz  P =   12.13 uW
+fs 1.26 V  125 C  f =  783.007 MHz  P =   14.43 uW
+Nominal frequency  = 495.577 MHz
+Frequency spread   = 149.036 to 1019.744 MHz
+PVT variation      = 175.70 %
+[ro_pvt_analysis] plot saved -> ro_plots/final_pvt_heatmap.png
+
+==== PVT COMPARISON ====
+initial  f_nom=  217.30 MHz  spread    70.35..  481.83 MHz  variation 189.36 %  FAIL
+final    f_nom=  495.58 MHz  spread   149.04.. 1019.74 MHz  variation 175.70 %  FAIL
+
+saved -> ro_plots/pvt_comparison.json
+=== collected into final_results/ ===
+  ro          14 top-level files, 100 iteration files
+  comparator  13 top-level files, 150 iteration files
+  ldo         15 top-level files, 200 iteration files
+  bgr         16 top-level files, 196 iteration files
+36M	final_results

@@ -1,0 +1,620 @@
+
+##############################################################################
+#  CIRCUIT 6 / 6  —  FIVE-STAGE RING OSCILLATOR
+##############################################################################
+
+[main] params snapshot -> ro_plots/params_initial.py
+-- nominal evaluation of the starting design --
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 222.866 MHz
+Frequency error    = 55.43 %
+Average power      = 15.03 uW
+Stage delay        = 448.7 ps
+Startup time       = 2.156 ns
+[ro_transient_analysis] plot saved -> ro_plots/initial_waveform.png
+[main] netlist saved -> ro_plots/ring_oscillator_initial.sp
+
+============================================================
+  RING OSCILLATOR ITERATION 1 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 222.866 MHz
+Frequency error    = 55.43 %
+Average power      = 15.03 uW
+Stage delay        = 448.7 ps
+Startup time       = 2.156 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_01_waveform.png
+Composite Reward R = 0.6667
+
+[llm_optimizer_ro] Iteration 1: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 1) [finish_reason=stop, reasoning_tokens~=818] ─
+Looking at the waveform: it's already at full rail-to-rail swing with fast startup — the issue is pure frequency. We need to nearly halve the stage delay (449 ps → 200 ps).
+
+Per the measured L-vs-f table (Wn=1, Wp=2, Cload=0):
+- L=0.30 → 442 MHz, L=0.25 → 640 MHz (≈ 1/L² law)
+- 500 MHz ⇒ L ≈ 0.28 µm at Wn=1, Wp=2, Cload=0
+
+But the current run also carries Cload=1 fF, which is pure wasted power and delay. Remove it. Width shrinking then speeds the ring up slightly (self-loading scales with W) and cuts power — so compensate with L≈0.28–0.29.
+
+I'll go with L=0.28, Wn=0.8, Wp=1.6, Cload=0 — should land near 500 MHz with lower power than the current 15 µW, then trim widths further next iteration.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.8
+    Wp: float = 1.6
+    L: float = 0.28
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 2 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 524.630 MHz
+Frequency error    = 4.93 %
+Average power      = 20.86 uW
+Stage delay        = 190.6 ps
+Startup time       = 0.892 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_02_waveform.png
+Composite Reward R = 0.6716
+
+[llm_optimizer_ro] Iteration 2: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 2) [finish_reason=stop, reasoning_tokens~=1709] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.30
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 3 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 505.348 MHz
+Frequency error    = 1.07 %
+Average power      = 11.02 uW
+Stage delay        = 197.9 ps
+Startup time       = 0.927 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_03_waveform.png
+Composite Reward R = 0.9287
+
+[llm_optimizer_ro] Iteration 3: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 3) [finish_reason=stop, reasoning_tokens~=2021] ─
+## Analysis
+
+The waveform shows **full rail-to-rail oscillation** with clean, consistent period and very fast startup (0.93 ns) — the ring is healthy and well-driven, no attenuation.
+
+Key observations:
+- **Frequency is slightly high**: 505.3 MHz vs 500 MHz → +1.07 %. Within the 5 % window, but this is the dominant term limiting R (a near-exact 500 MHz will push the frequency score to ~1).
+- **Power is already tiny** (11 µW vs 1 mA budget ≈ 1 % utilized), so the frequency term dominates the reward. The cheapest fix is a tiny `L` bump (f ≈ 1/L² → ΔL/L ≈ ½·1.07 %).
+- Widths are already at/near minimum (Wn = 0.42 at the bin floor), so shrinking them further isn't possible without breaking balance.
+
+Interpolating on f ∝ 1/L²: L_new = 0.30 × √(505.35/500) ≈ 0.3016 µm.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.3016
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 4 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 500.249 MHz
+Frequency error    = 0.05 %
+Average power      = 10.94 uW
+Stage delay        = 199.9 ps
+Startup time       = 0.937 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_04_waveform.png
+Composite Reward R = 0.9967
+
+[llm_optimizer_ro] Iteration 4: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 4) [finish_reason=stop, reasoning_tokens~=4226] ─
+## Analysis
+
+The iteration-4 result is essentially at the optimum:
+
+- **Waveform**: clean, full-rail swing (0 → 1.2 V), consistent period, startup in <1 ns. No attenuation or drive weakness.
+- **Frequency**: 500.249 MHz vs 500 MHz target → +0.05 % error (inside the 5 % band but the only loss left in the reward).
+- **Power**: 10.94 µW — already ~100× under the 1 mW budget, with `Wn` at the 0.42 µm minimum and `Cload = 0`.
+
+Because the widths are at minimum and `Cload = 0`, total switched capacitance is already minimized for a given delay; the power can't be meaningfully lowered without either (a) skewing `Wp` off the balanced 2:1 ratio (risking duty-cycle and frequency drift) or (b) adding load capacitance (which *increases* power). Neither is worth the risk when the reward gap is only 0.003.
+
+The remaining gap is the +0.05 % frequency error. Since `f ∝ 1/L²`, I need to lengthen `L` by ~0.025 %:
+
+`L_new = L · √(1/0.999502) ≈ 0.3016 · 1.00025 ≈ 0.3017`
+
+This is a minimal, targeted correction that centers the frequency exactly on 500 MHz while keeping the minimum-power configuration (min `Wn`, balanced `Wp/Wn=2`, `Cload=0`).
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.3017
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 5 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.933 MHz
+Frequency error    = 0.01 %
+Average power      = 10.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.937 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_05_waveform.png
+Composite Reward R = 0.9991
+
+[llm_optimizer_ro] Iteration 5: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 5) [finish_reason=stop, reasoning_tokens~=5356] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.84
+    L: float = 0.3017
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 6 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.933 MHz
+Frequency error    = 0.01 %
+Average power      = 10.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.937 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_06_waveform.png
+Composite Reward R = 0.9991
+
+[llm_optimizer_ro] Iteration 6: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 6) [finish_reason=stop, reasoning_tokens~=12570] ─
+Looking at the waveform: the ring oscillates rail-to-rail, startup is ~1 ns, and the period is stable — so the current point is essentially optimal on frequency (0.01 % error), power is deeply under budget (11 µW of 1000 µW), and startup has huge margin.
+
+The dominant reward risk is the **two-sided frequency term**, which is currently locked at 500 MHz. The remaining power lever is `Wp` (already `Wn` is at the 0.42 µm floor and `Cload = 0`). Per the design intuition, shrinking widths saves power while frequency is set mostly by `L` (narrower devices run slightly *faster* — confirmed by the L-vs-f table where Wn=1/Wp=2 at L=0.30 gives 442 MHz vs our narrower 500 MHz at the same L). So the right move is:
+
+- Drop `Wp` from 0.84 → 0.42 (both devices at the minimum width → lowest total capacitance → ~30 % power cut).
+- Compensate the slight speed-up with a small `L` increase (~0.306) so the ring stays near 500 MHz, hugging the low side of the ±5 % band so a mis-estimate of the width speed-up can't push us over.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.306
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 7 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 483.628 MHz
+Frequency error    = 3.27 %
+Average power      = 7.77 uW
+Stage delay        = 206.8 ps
+Startup time       = 0.975 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_07_waveform.png
+Composite Reward R = 0.7817
+
+[llm_optimizer_ro] Iteration 7: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 7) [finish_reason=stop, reasoning_tokens~=1248] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.301
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 8 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 498.892 MHz
+Frequency error    = 0.22 %
+Average power      = 7.93 uW
+Stage delay        = 200.4 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_08_waveform.png
+Composite Reward R = 0.9852
+
+[llm_optimizer_ro] Iteration 8: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 8) [finish_reason=stop, reasoning_tokens~=1378] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.3007
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 9 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 500.562 MHz
+Frequency error    = 0.11 %
+Average power      = 7.94 uW
+Stage delay        = 199.8 ps
+Startup time       = 0.943 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_09_waveform.png
+Composite Reward R = 0.9925
+
+[llm_optimizer_ro] Iteration 9: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 9) [finish_reason=stop, reasoning_tokens~=4738] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.3009
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 10 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.936 MHz
+Frequency error    = 0.01 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_10_waveform.png
+Composite Reward R = 0.9992
+
+[llm_optimizer_ro] Iteration 10: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 10) [finish_reason=stop, reasoning_tokens~=2517] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.30088
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 11 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.999 MHz
+Frequency error    = 0.00 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_11_waveform.png
+Composite Reward R = 1.0000
+
+[llm_optimizer_ro] Iteration 11: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 11) [finish_reason=stop, reasoning_tokens~=370] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.30088
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 12 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.999 MHz
+Frequency error    = 0.00 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_12_waveform.png
+Composite Reward R = 1.0000
+
+[llm_optimizer_ro] Iteration 12: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 12) [finish_reason=stop, reasoning_tokens~=434] ─
+## Analysis
+
+The iteration-12 result is **essentially optimal**:
+
+- **Frequency**: 500.0 MHz, 0.0% error — dead on target.
+- **Power**: 7.94 µW — already near the floor for a 5-stage ring at this frequency (both `Wn` and `Wp` sit at the 0.42 µm minimum, and `Cload = 0`).
+- **Waveform**: full rail-to-rail swing (0 → 1.2 V) with a clean, consistent period from the first cycle and startup < 1 ns — the stages are not starved.
+- **Startup**: 0.944 ns, far under the 10 ns limit.
+
+Since `Wn`/`Wp` are at the minimum bin, `Cload = 0`, and `L` is already tuned so the intrinsic (self-loading-dominated) delay gives exactly 200 ps/stage, there is **no remaining capacitance to strip out** at 500 MHz. Making `L` longer would drop the frequency below target (and it is the only knob left, since widths and load are pinned), and making it shorter would only speed it up without any power benefit. This is the power minimum for the spec, so `R = 1.0` is already achieved and cannot be meaningfully improved.
+
+I will keep the tuned values unchanged (nudging anything risks drifting off frequency and losing reward).
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.30088
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 13 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.999 MHz
+Frequency error    = 0.00 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_13_waveform.png
+Composite Reward R = 1.0000
+
+[llm_optimizer_ro] Iteration 13: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 13) [finish_reason=stop, reasoning_tokens~=345] ─
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.30088
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 14 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.999 MHz
+Frequency error    = 0.00 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_14_waveform.png
+Composite Reward R = 1.0000
+
+[llm_optimizer_ro] Iteration 14: sending waveform plot and metrics to DeepSeek…
+
+── DeepSeek (iteration 14) [finish_reason=stop, reasoning_tokens~=193] ─
+## Analysis
+
+The iteration-14 result is essentially **optimal**:
+
+- **Frequency**: 499.999 MHz → 0.00 % error (dead on target).
+- **Waveform**: full rail-to-rail swing (with normal LC overshoot), clean consistent period, steady oscillation within ~1 ns. No attenuation, no period growth.
+- **Power**: 7.94 uW — this is already the floor for this topology: `Wn = Wp = 0.42 µm` are both at the SKY130 minimum bin, and `Cload = 0`, so the dynamic power `N·C·V²·f` is set purely by the minimum self-loading capacitance. There is no cheaper configuration that still holds 500 MHz.
+- **Startup**: 0.944 ns, well under the 10 ns limit.
+- **Composite reward R = 1.0000** — the objective is fully saturated.
+
+**Why I am not changing anything:** every design knob is either pinned at a hard constraint (widths at 0.42 µm minimum, `Cload = 0`) or already tuned (`L = 0.30088 µm` exactly delivers the 200 ps stage delay). Shrinking widths is impossible (min bin), removing `Cload` is already done, and perturbing `L` in either direction would push frequency off 500 MHz and *reduce* the two-sided frequency reward — with zero power upside to gain. The correct action at R = 1.0 with all margins green is to **hold the operating point**.
+
+```python
+import core
+globals().update(vars(core))
+
+from dataclasses import dataclass
+
+@dataclass
+class ROParams:
+
+    Wn: float = 0.42
+    Wp: float = 0.42
+    L: float = 0.30088
+
+    Cload: float = 0.0
+```
+───────────────────────────────────────────────────────────────────────────
+
+[llm_optimizer_ro] params_ro.py updated.
+
+
+============================================================
+  RING OSCILLATOR ITERATION 15 / 20
+============================================================
+
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.999 MHz
+Frequency error    = 0.00 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/iter_15_waveform.png
+Composite Reward R = 1.0000
+
+[llm_optimizer_ro] Iteration 15: sending waveform plot and metrics to DeepSeek…

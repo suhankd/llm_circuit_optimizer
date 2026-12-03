@@ -1,0 +1,98 @@
+
+======================================================================
+  bgr: re-evaluating initial params
+======================================================================
+[llm_optimizer_bgr] Running bgr_dc_analysis()…
+Vref @ 1.8 V       = 1175.388 mV
+Line regulation    = 29.2504 mV/V
+Quiescent current  = 83.357 uA
+Power              = 150.04 uW
+Amp residual offset= 2.0464 mV
+[bgr_dc_analysis] plot saved -> bgr_plots/initial_line.png
+[llm_optimizer_bgr] Running bgr_temp_analysis()…
+T =  -40 C   Vref = 1168.3626 mV
+T =  -15 C   Vref = 1171.7117 mV
+T =   10 C   Vref = 1174.1738 mV
+T =   35 C   Vref = 1175.8386 mV
+T =   60 C   Vref = 1176.7606 mV
+T =   85 C   Vref = 1176.9138 mV
+T =  110 C   Vref = 1176.2029 mV
+T =  125 C   Vref = 1175.3455 mV
+Vref max           = 1176.9138 mV
+Vref min           = 1168.3626 mV
+Vref mean          = 1174.4137 mV
+Temp coefficient   = 44.13 ppm/degC
+[bgr_temp_analysis] plot saved -> bgr_plots/initial_temp.png
+[llm_optimizer_bgr] Running bgr_psrr_analysis()…
+PSRR @ DC          = 31.13 dB
+PSRR @ 100 Hz      = 31.13 dB
+PSRR worst case    = -3.17 dB
+[bgr_psrr_analysis] plot saved -> bgr_plots/initial_psrr.png
+[llm_optimizer_bgr] Running bgr_output_noise()…
+Output noise       = 548.84 uV RMS (0.1 Hz to 100000 Hz)
+[llm_optimizer_bgr] Running bgr_startup_analysis()…
+Vref after startup = 1175.388 mV
+Startup time       = 0.775 us
+Startup            = OK
+[bgr_startup_analysis] plot saved -> bgr_plots/initial_startup.png
+
+======================================================================
+  bgr: re-evaluating best params
+======================================================================
+[llm_optimizer_bgr] Running bgr_dc_analysis()…
+Vref @ 1.8 V       = 1204.256 mV
+Line regulation    = 1.6501 mV/V
+Quiescent current  = 34.295 uA
+Power              = 61.73 uW
+Amp residual offset= 0.2526 mV
+[bgr_dc_analysis] plot saved -> bgr_plots/final_line.png
+[llm_optimizer_bgr] Running bgr_temp_analysis()…
+T =  -40 C   Vref = 1200.0255 mV
+T =  -15 C   Vref = 1202.2524 mV
+T =   10 C   Vref = 1203.6948 mV
+T =   35 C   Vref = 1204.4057 mV
+T =   60 C   Vref = 1204.4051 mV
+T =   85 C   Vref = 1203.6590 mV
+T =  110 C   Vref = 1202.1117 mV
+T =  125 C   Vref = 1200.7949 mV
+Vref max           = 1204.4057 mV
+Vref min           = 1200.0255 mV
+Vref mean          = 1202.6686 mV
+Temp coefficient   = 22.07 ppm/degC
+[bgr_temp_analysis] plot saved -> bgr_plots/final_temp.png
+[llm_optimizer_bgr] Running bgr_psrr_analysis()…
+PSRR @ DC          = 52.36 dB
+PSRR @ 100 Hz      = 48.72 dB
+PSRR worst case    = 12.67 dB
+[bgr_psrr_analysis] plot saved -> bgr_plots/final_psrr.png
+[llm_optimizer_bgr] Running bgr_output_noise()…
+Output noise       = 101.17 uV RMS (0.1 Hz to 100000 Hz)
+[llm_optimizer_bgr] Running bgr_startup_analysis()…
+Vref after startup = 1204.256 mV
+Startup time       = 67.807 us
+Startup            = OK
+[bgr_startup_analysis] plot saved -> bgr_plots/final_startup.png
+
+==============================================================================
+  BGR — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Reference voltage         mV                1175        1204        1200  PASS
+Temperature coefficient   ppm/C            44.13       22.07       <= 50  PASS
+Vref max over temp        mV                1177        1204        1200  PASS
+Vref min over temp        mV                1168        1200        1200  PASS
+Line regulation           mV/V             29.25        1.65        <= 1  FAIL
+PSRR at 100 Hz            dB               31.13       48.72       >= 40  PASS
+Output noise              uV               548.8       101.2      <= 100  FAIL
+Quiescent current         uA               83.36       34.29      <= 100  PASS
+Startup                   -                  YES         YES         YES  PASS
+Power                     uW                 150       61.73      <= 200  PASS
+------------------------------------------------------------------------------
+Specs met                 count                7           8          10
+Mean normalised score     0..1            0.6672      0.9450      1.0000
+==============================================================================
+
+[metric_report] report saved -> bgr_plots/report.txt
+[metric_report] chart saved -> bgr_plots/report.png

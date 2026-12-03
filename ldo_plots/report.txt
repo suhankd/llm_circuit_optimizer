@@ -1,0 +1,20 @@
+
+==============================================================================
+  LDO — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Output voltage            mV                1253        1200        1200  PASS
+Dropout voltage           mV               92.86       161.9      <= 200  PASS
+Load regulation           mV               48.24       8.239       <= 10  PASS
+Line regulation           mV               97.86       2.681       <= 10  PASS
+Phase margin (worst)      deg               45.4       53.55       >= 60  FAIL
+Quiescent current         uA               42.79       78.01      <= 100  PASS
+Transient deviation       mV               449.3          44       <= 50  PASS
+Settling time             us              0.5425       5.327       <= 10  PASS
+Power (full load)         mW               90.08       90.14      <= 100  PASS
+------------------------------------------------------------------------------
+Specs met                 count                5           8           9
+Mean normalised score     0..1            0.5876      0.9880      1.0000
+==============================================================================

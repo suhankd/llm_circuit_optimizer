@@ -1,0 +1,194 @@
+
+======================================================================
+  ro: re-evaluating initial params
+======================================================================
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 222.866 MHz
+Frequency error    = 55.43 %
+Average power      = 15.03 uW
+Stage delay        = 448.7 ps
+Startup time       = 2.156 ns
+[ro_transient_analysis] plot saved -> ro_plots/initial_waveform.png
+
+======================================================================
+  ro: re-evaluating best params
+======================================================================
+[llm_optimizer_ro] Running ro_transient_analysis()…
+Oscillating        = True
+Frequency          = 499.999 MHz
+Frequency error    = 0.00 %
+Average power      = 7.94 uW
+Stage delay        = 200.0 ps
+Startup time       = 0.944 ns
+[ro_transient_analysis] plot saved -> ro_plots/final_waveform.png
+
+==============================================================================
+  FIVE-STAGE RING OSCILLATOR — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Oscillation frequency     MHz              222.9         500         500  PASS
+Frequency error           %                55.43   0.0002738        <= 5  PASS
+Average power             uW               15.03       7.937     <= 1000  PASS
+Startup time              ns               2.156      0.9437       <= 10  PASS
+Average stage delay       ps               448.7         200         200  PASS
+------------------------------------------------------------------------------
+Specs met                 count                2           5           5
+Mean normalised score     0..1            0.4180      1.0000      1.0000
+==============================================================================
+
+[metric_report] report saved -> ro_plots/report.txt
+[metric_report] chart saved -> ro_plots/report.png
+
+======================================================================
+  comparator: re-evaluating initial params
+======================================================================
+[llm_optimizer_comparator] Running comparator_both_polarities()…
+-- positive input differential --
+Vin diff           = +10.00 mV
+Propagation delay  = 463.6 ps
+Reset time         = 310.3 ps
+Average power      = 34.434 uW
+Energy/comparison  = 68.869 fJ
+Decision           = outp high [CORRECT]
+[comparator_transient_analysis] plot saved -> comparator_plots/initial_transient.png
+-- negative input differential --
+Vin diff           = -10.00 mV
+Propagation delay  = 463.6 ps
+Reset time         = 310.3 ps
+Average power      = 34.434 uW
+Energy/comparison  = 68.869 fJ
+Decision           = outn high [CORRECT]
+Worst-case delay   = 463.6 ps
+Worst-case reset   = 310.3 ps
+Both polarities    = RESOLVED CORRECTLY
+[llm_optimizer_comparator] Running comparator_offset_analysis()…
+Input-referred offset = 0.1953 mV
+[comparator_offset_analysis] plot saved -> comparator_plots/initial_offset.png
+[llm_optimizer_comparator] Running comparator_input_referred_noise()…
+Input-referred noise = 1.1973 mV RMS (1e+07 Hz to 1e+10 Hz)
+
+======================================================================
+  comparator: re-evaluating best params
+======================================================================
+[llm_optimizer_comparator] Running comparator_both_polarities()…
+-- positive input differential --
+Vin diff           = +10.00 mV
+Propagation delay  = 281.0 ps
+Reset time         = 248.3 ps
+Average power      = 65.358 uW
+Energy/comparison  = 130.715 fJ
+Decision           = outp high [CORRECT]
+[comparator_transient_analysis] plot saved -> comparator_plots/final_transient.png
+-- negative input differential --
+Vin diff           = -10.00 mV
+Propagation delay  = 281.0 ps
+Reset time         = 248.3 ps
+Average power      = 65.358 uW
+Energy/comparison  = 130.715 fJ
+Decision           = outn high [CORRECT]
+Worst-case delay   = 281.0 ps
+Worst-case reset   = 248.3 ps
+Both polarities    = RESOLVED CORRECTLY
+[llm_optimizer_comparator] Running comparator_offset_analysis()…
+Input-referred offset = 0.1953 mV
+[comparator_offset_analysis] plot saved -> comparator_plots/final_offset.png
+[llm_optimizer_comparator] Running comparator_input_referred_noise()…
+Input-referred noise = 0.7449 mV RMS (1e+07 Hz to 1e+10 Hz)
+
+==============================================================================
+  STRONGARM COMPARATOR — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Propagation delay         ps               463.6         281      <= 500  PASS
+Input-referred offset     mV              0.1953      0.1953       <= 10  PASS
+Input-referred noise      mV               1.197      0.7449        <= 1  PASS
+Average power             uW               34.43       65.36      <= 100  PASS
+Energy per comparison     fJ               68.87       130.7      <= 200  PASS
+Reset time                ps               310.3       248.3      <= 500  PASS
+Resolves both polarities  -                  YES         YES         YES  PASS
+------------------------------------------------------------------------------
+Specs met                 count                6           7           7
+Mean normalised score     0..1            0.9765      1.0000      1.0000
+==============================================================================
+
+[metric_report] report saved -> comparator_plots/report.txt
+[metric_report] chart saved -> comparator_plots/report.png
+
+======================================================================
+  ldo: re-evaluating initial params
+======================================================================
+[llm_optimizer_ldo] Running ldo_dc_analysis()…
+Vout (no load)     = 1253.33 mV
+Vout (50 mA)       = 1205.08 mV
+Load regulation    = 48.244 mV
+Line regulation    = 97.862 mV
+Dropout            = 92.9 mV
+Quiescent current  = 42.79 uA
+Power (full load)  = 90.08 mW
+[ldo_dc_analysis] plot saved -> ldo_plots/initial_dc.png
+[llm_optimizer_ldo] Running ldo_stability_analysis()…
+I_load =   0.0 mA  loop gain =  21.33 dB  UGF =     65.84 kHz  PM =  90.74 deg
+I_load =   1.0 mA  loop gain =  47.10 dB  UGF =  11500.19 kHz  PM =  45.40 deg
+I_load =  10.0 mA  loop gain =  47.44 dB  UGF =  25510.31 kHz  PM =  71.99 deg
+I_load =  50.0 mA  loop gain =  46.87 dB  UGF =  25204.93 kHz  PM =  99.71 deg
+[ldo_stability_analysis] plot saved -> ldo_plots/initial_loopgain.png
+[llm_optimizer_ldo] Running ldo_load_transient()…
+Undershoot         = 449.29 mV
+Overshoot          = 349.70 mV
+Worst deviation    = 449.29 mV
+Settling time      = 0.543 us
+[ldo_load_transient] plot saved -> ldo_plots/initial_transient.png
+
+======================================================================
+  ldo: re-evaluating best params
+======================================================================
+[llm_optimizer_ldo] Running ldo_dc_analysis()…
+Vout (no load)     = 1200.03 mV
+Vout (50 mA)       = 1191.79 mV
+Load regulation    = 8.239 mV
+Line regulation    = 2.681 mV
+Dropout            = 161.9 mV
+Quiescent current  = 78.01 uA
+Power (full load)  = 90.14 mW
+[ldo_dc_analysis] plot saved -> ldo_plots/final_dc.png
+[llm_optimizer_ldo] Running ldo_stability_analysis()…
+I_load =   0.0 mA  loop gain =  50.68 dB  UGF =      0.88 kHz  PM =  76.51 deg
+I_load =   1.0 mA  loop gain =  58.16 dB  UGF =     27.31 kHz  PM =  53.55 deg
+I_load =  10.0 mA  loop gain =  58.07 dB  UGF =    130.99 kHz  PM =  75.52 deg
+I_load =  50.0 mA  loop gain =  56.36 dB  UGF =    292.09 kHz  PM =  67.47 deg
+[ldo_stability_analysis] plot saved -> ldo_plots/final_loopgain.png
+[llm_optimizer_ldo] Running ldo_load_transient()…
+Undershoot         = 44.00 mV
+Overshoot          = 6.16 mV
+Worst deviation    = 44.00 mV
+Settling time      = 5.327 us
+[ldo_load_transient] plot saved -> ldo_plots/final_transient.png
+
+==============================================================================
+  LDO — initial versus optimised
+==============================================================================
+
+Metric                    Unit           Initial   Optimised      Target  Spec
+------------------------------------------------------------------------------
+Output voltage            mV                1253        1200        1200  PASS
+Dropout voltage           mV               92.86       161.9      <= 200  PASS
+Load regulation           mV               48.24       8.239       <= 10  PASS
+Line regulation           mV               97.86       2.681       <= 10  PASS
+Phase margin (worst)      deg               45.4       53.55       >= 60  FAIL
+Quiescent current         uA               42.79       78.01      <= 100  PASS
+Transient deviation       mV               449.3          44       <= 50  PASS
+Settling time             us              0.5425       5.327       <= 10  PASS
+Power (full load)         mW               90.08       90.14      <= 100  PASS
+------------------------------------------------------------------------------
+Specs met                 count                5           8           9
+Mean normalised score     0..1            0.5876      0.9880      1.0000
+==============================================================================
+
+[metric_report] report saved -> ldo_plots/report.txt
+[metric_report] chart saved -> ldo_plots/report.png
+[regen] bgr: bgr_plots/params_best.py missing -- skipped (loop not finished?)

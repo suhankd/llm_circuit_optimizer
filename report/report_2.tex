@@ -1,0 +1,409 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+
+\captionsetup{font=small}
+\captionsetup[sub]{font=small}
+\setlength{\parskip}{2pt}
+
+\title{\vspace{-1.5em}LLM-Guided Parameter Optimization of Four Analog
+Blocks in SkyWater 130\,nm}
+
+\author{Suhan Krishna Donthineni \quad 2023B4A31281P}
+
+\date{3 December 2026}
+
+\begin{document}
+
+\maketitle
+
+\vspace{-2em}
+
+\section{Setup}
+
+Four analog circuits were optimized using the SkyWater
+\texttt{sky130A} PDK: a five-stage ring oscillator, a StrongARM
+comparator, a PMOS-pass low-dropout regulator, and a Banba
+current-mode bandgap reference. The MOS devices use
+\texttt{sky130\_fd\_pr\_\_nfet\_01v8} and
+\texttt{sky130\_fd\_pr\_\_pfet\_01v8}. The bandgap also uses
+\texttt{sky130\_fd\_pr\_\_pnp\_05v5\_W3p40L3p40} substrate PNPs.
+
+Simulations were performed using ngspice 47. AC, noise, and PSRR
+analyses were run through the batch interface. The shared-library
+build, ngspice 41, aborted during gmin stepping on the closed-loop
+netlists, so it was not used for these analyses.
+
+The optimization loop was the same for all four circuits. Each
+iteration simulated the current design, extracted its performance
+metrics, calculated a reward, and sent the metrics and plots to an
+LLM for parameter suggestions. The returned values were applied to
+the parameter dataclass and simulated again. Only numerical
+parameters were modified; the circuit topology and netlist structure
+remained fixed. All proposed values were checked against their
+allowed bounds before simulation.
+
+The reward, $R\in[0,1]$, is the mean of the individual specification
+scores, with each term capped at 1.0. Metric extraction is
+deterministic, and the results in the tables can be reproduced from
+the saved parameter sets. A specification is considered satisfied
+when its inequality is met. For target-valued metrics, the allowed
+error is $\pm5\%$.
+
+\section{Five-Stage Ring Oscillator}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrl}
+\toprule
+Metric & Initial & Optimised & Target & Result \\
+\midrule
+Oscillation frequency (MHz) & 222.9 & 500.0 & 500 & PASS \\
+Frequency error (\%) & 55.43 & 0.0003 & $\le 5$ & PASS \\
+Average power (\si{\micro\watt}) & 15.03 & 7.937 & $\le 1000$ & PASS \\
+Startup time (ns) & 2.156 & 0.944 & $\le 10$ & PASS \\
+Average stage delay (ps) & 448.7 & 200.0 & 200 & PASS \\
+\midrule
+Specifications met & 2/5 & \textbf{5/5} & & \\
+Mean normalised score & 0.4180 & \textbf{1.0000} & & \\
+\bottomrule
+\end{tabular}
+\caption{Ring oscillator at the nominal corner
+(1.2\,V, \SI{27}{\celsius}).}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.47\textwidth}
+  \includegraphics[width=\linewidth]{figures/ro_initial_wave.png}
+  \caption{Initial: 222.9\,MHz}
+\end{subfigure}\hfill
+\begin{subfigure}{0.47\textwidth}
+  \includegraphics[width=\linewidth]{figures/ro_final_wave.png}
+  \caption{Optimised: 500.0\,MHz}
+\end{subfigure}
+\caption{Transient response of the five-stage ring oscillator.}
+\end{figure}
+
+The oscillator reached the target frequency of 500.0\,MHz, with a
+frequency error of 0.0003\%. Power also decreased from 15.03 to
+\SI{7.937}{\micro\watt}.
+
+The frequency was mainly controlled by channel length and loading.
+The optimizer reduced the channel length to
+\SI{0.301}{\micro\meter} and set both device widths to
+\SI{0.42}{\micro\meter}. This reduced the device loading and brought
+the stage delay close to the target.
+
+One issue is that the explicit load capacitance was reduced to zero.
+Although this value was within the specified bounds, it is not a
+realistic operating condition. With no explicit load, the delay is
+determined by parasitic and gate capacitances. A non-zero lower
+bound on the load capacitance would make the result more meaningful.
+
+\section{StrongARM Comparator}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrl}
+\toprule
+Metric & Initial & Optimised & Target & Result \\
+\midrule
+Propagation delay (ps) & 463.6 & 281.0 & $\le 500$ & PASS \\
+Input-referred offset (mV) & 0.195 & 0.195 & $\le 10$ & PASS \\
+Input-referred noise (mV) & 1.197 & 0.745 & $\le 1$ & PASS \\
+Average power (\si{\micro\watt}) & 34.43 & 65.36 & $\le 100$ & PASS \\
+Energy per comparison (fJ) & 68.87 & 130.7 & $\le 200$ & PASS \\
+Reset time (ps) & 310.3 & 248.3 & $\le 500$ & PASS \\
+Resolves both polarities & YES & YES & YES & PASS \\
+\midrule
+Specifications met & 6/7 & \textbf{7/7} & & \\
+Mean normalised score & 0.9765 & \textbf{1.0000} & & \\
+\bottomrule
+\end{tabular}
+\caption{StrongARM comparator with a 10\,mV input differential,
+500\,MHz clock, and $V_{\mathrm{cm}}=0.8$\,V.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.47\textwidth}
+  \includegraphics[width=\linewidth]{figures/cmp_final_tran.png}
+  \caption{Latch regeneration, 281\,ps}
+\end{subfigure}\hfill
+\begin{subfigure}{0.47\textwidth}
+  \includegraphics[width=\linewidth]{figures/cmp_final_offset.png}
+  \caption{Offset extraction by bisection}
+\end{subfigure}
+\caption{Optimised comparator: transient response and
+input-referred offset extraction.}
+\end{figure}
+
+The optimizer brought all seven specifications within their limits.
+The only initial violation was input-referred noise, which was
+1.197\,mV against a 1\,mV limit. Increasing the input-pair width
+and tail current reduced the noise to 0.745\,mV. The propagation
+delay also improved to 281\,ps.
+
+This improvement came at the cost of higher power and energy.
+Average power increased from 34.43 to
+\SI{65.36}{\micro\watt}, while energy per comparison increased
+from 68.87 to 130.7\,fJ. Both values remain within their respective
+limits.
+
+The reward does not penalize these increases once the specifications
+are satisfied, since each term is capped at 1.0. This limitation is
+discussed in Section~6.
+
+The reported offset of \SI{195}{\micro\volt} represents the
+systematic offset extracted from a matched netlist. It does not
+include device mismatch and should therefore not be treated as a
+manufacturing-level offset estimate. A mismatch Monte Carlo
+simulation would be needed for that.
+
+\section{Low-Dropout Regulator}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrl}
+\toprule
+Metric & Initial & Optimised & Target & Result \\
+\midrule
+Output voltage (mV) & 1253 & 1200 & 1200 & PASS \\
+Dropout voltage (mV) & 92.86 & 161.9 & $\le 200$ & PASS \\
+Load regulation (mV) & 48.24 & 8.239 & $\le 10$ & PASS \\
+Line regulation (mV) & 97.86 & 2.681 & $\le 10$ & PASS \\
+Phase margin (deg) & 45.40 & 53.55 & $\ge 60$ & FAIL \\
+Quiescent current (\si{\micro\ampere}) & 42.79 & 78.01 & $\le 100$ & PASS \\
+Transient deviation (mV) & 449.3 & 44.00 & $\le 50$ & PASS \\
+Settling time (\si{\micro\second}) & 0.543 & 5.327 & $\le 10$ & PASS \\
+Power at full load (mW) & 90.08 & 90.14 & $\le 100$ & PASS \\
+\midrule
+Specifications met & 5/9 & \textbf{8/9} & & \\
+Mean normalised score & 0.5876 & \textbf{0.9880} & & \\
+\bottomrule
+\end{tabular}
+\caption{LDO with 1.8\,V input, 1.2\,V output, and a
+0--50\,mA load. Loop gain was measured using a
+Middlebrook-style loop break.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{figures/ldo_initial_tran.png}
+  \caption{Initial load step: 449\,mV}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{figures/ldo_final_tran.png}
+  \caption{Optimised: 44\,mV}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{figures/ldo_final_loop.png}
+  \caption{Loop gain, PM $=53.6^\circ$}
+\end{subfigure}
+\caption{LDO load-transient responses before and after
+optimization, along with the optimised loop transmission.}
+\end{figure}
+
+The LDO showed the largest improvement in transient response.
+The load-step deviation decreased from 449\,mV to 44\,mV, and
+both line and load regulation met their limits. The output voltage
+also settled at 1200\,mV.
+
+Phase margin was the only remaining violation. The measured value
+was $53.55^\circ$, below the required $60^\circ$. This is related
+to the improved transient response: increasing the loop bandwidth
+helped reduce the load-step deviation, but left less phase margin.
+
+The settling time increased from 0.543 to
+\SI{5.327}{\micro\second}, which is consistent with the change
+in loop dynamics. The reward function does not capture this
+trade-off particularly well. Once the transient deviation is below
+its limit, further improvement does not increase its score, even
+if it comes at the expense of phase margin.
+
+A better solution would place more weight on stability or introduce
+a separate constraint for phase margin. The compensation network
+could also be modified to include an independently placed zero,
+rather than relying only on the series $R_cC_c$ network.
+
+\section{Bandgap Reference}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrl}
+\toprule
+Metric & Initial & Optimised & Target & Result \\
+\midrule
+Reference voltage (mV) & 1175 & 1204 & 1200 & PASS \\
+Temperature coefficient (ppm/\si{\celsius}) & 44.13 & 22.07 & $\le 50$ & PASS \\
+$V_{\mathrm{ref}}$ max over temperature (mV) & 1177 & 1204 & 1200 & PASS \\
+$V_{\mathrm{ref}}$ min over temperature (mV) & 1168 & 1200 & 1200 & PASS \\
+Line regulation (mV/V) & 29.25 & 1.650 & $\le 1$ & FAIL \\
+PSRR at 100\,Hz (dB) & 31.13 & 48.72 & $\ge 40$ & PASS \\
+Output noise (\si{\micro\volt}) & 548.8 & 101.2 & $\le 100$ & FAIL \\
+Quiescent current (\si{\micro\ampere}) & 83.36 & 34.29 & $\le 100$ & PASS \\
+Reliable startup & YES & YES & YES & PASS \\
+Power (\si{\micro\watt}) & 150.0 & 61.73 & $\le 200$ & PASS \\
+\midrule
+Specifications met & 7/10 & \textbf{8/10} & & \\
+Mean normalised score & 0.6672 & \textbf{0.9450} & & \\
+\bottomrule
+\end{tabular}
+\caption{Bandgap reference over $-40$ to \SI{125}{\celsius},
+in \SI{25}{\celsius} steps. Noise was integrated from
+0.1\,Hz to 100\,kHz.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{figures/bgr_initial_temp.png}
+  \caption{Initial: 44.13\,ppm/\si{\celsius}}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{figures/bgr_final_temp.png}
+  \caption{Optimised: 22.07\,ppm/\si{\celsius}}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{figures/bgr_final_psrr.png}
+  \caption{PSRR: 48.7\,dB at 100\,Hz}
+\end{subfigure}
+\caption{Bandgap reference voltage versus temperature before and
+after optimization, and the optimised supply rejection.}
+\end{figure}
+
+The temperature coefficient decreased from 44.13 to
+22.07\,ppm/\si{\celsius}. Quiescent current and total power
+also fell by approximately 60\%.
+
+The main change was an increase in the PNP emitter-area ratio
+to $N=32$, together with a rescaling of the resistor string.
+This increased the PTAT contribution without requiring additional
+bias current.
+
+Two specifications remain outside their limits. Output noise is
+\SI{101.2}{\micro\volt}, slightly above the
+\SI{100}{\micro\volt} limit. This is a 1.2\% violation, following
+a reduction of more than five times from the initial value.
+Line regulation is 1.65\,mV/V against a 1\,mV/V target.
+
+The remaining noise is dominated by flicker noise. Since the
+integration range begins at 0.1\,Hz, the result depends on the
+chosen lower frequency limit, which should be specified more
+clearly.
+
+Line regulation is limited by the systematic offset of the
+five-transistor error amplifier, with a residual of
+\SI{+0.25}{\milli\volt}. Further sizing is unlikely to remove
+this limitation. A two-stage or chopper-stabilised amplifier
+would be a more appropriate structural change.
+
+\section{Cross-Circuit Observations}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Circuit & $R$ initial & $R$ best & Best at & $R$ final & Iterations \\
+\midrule
+Ring oscillator & 0.6667 & 1.0000 & 13 & 1.0000 & 50 \\
+Comparator & 0.9670 & 1.0000 & 3 & 1.0000 & 50 \\
+LDO & 0.4698 & 0.9846 & 13 & 0.9184 & 50 \\
+Bandgap & 0.5974 & 0.9206 & 20 & 0.8801 & 39 \\
+\bottomrule
+\end{tabular}
+\caption{Convergence summary. The bandgap run stopped at
+iteration 39 of 50 following a host failure. Its best result
+was obtained 19 iterations before the run ended.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.47\textwidth}
+  \includegraphics[width=\linewidth]{figures/ldo_conv.png}
+  \caption{LDO}
+\end{subfigure}\hfill
+\begin{subfigure}{0.47\textwidth}
+  \includegraphics[width=\linewidth]{figures/bgr_conv.png}
+  \caption{Bandgap}
+\end{subfigure}
+\caption{Reward trajectories for the LDO and bandgap runs.
+The best iteration is marked; neither trajectory is monotonic.}
+\end{figure}
+
+Two patterns were observed across the four circuits.
+
+\textbf{Most of the improvement occurred within the first 20
+iterations.}
+
+The best designs were found at iterations 13, 3, 13, and 20
+for the ring oscillator, comparator, LDO, and bandgap,
+respectively. The ring oscillator continued for another 37
+iterations after its best result, while the comparator continued
+for 47. Neither run improved further.
+
+For circuits of this size, the results suggest that an iteration
+budget of around 20 may be sufficient. Continuing beyond that
+point mainly increases simulation and optimization time.
+
+\textbf{The final iteration was not always the best one.}
+
+The LDO ended at $R=0.9184$, after reaching a best score of
+0.9846. In 25 of its 50 iterations, the reward was more than
+0.10 below its best value. The bandgap ended at 0.8801, compared
+with a peak of 0.9206, and its score dropped to 0.4965 at
+iteration 29.
+
+This behaviour is partly due to the reward function. Each
+specification term is capped at 1.0, so once a target is met,
+additional margin has no value. The optimizer can therefore
+sacrifice margin on one metric while improving another, without
+a corresponding penalty in the total reward.
+
+The comparator reached $R=1.0$ at iteration 3. Since the reward
+was already at its maximum, later proposals had no way to
+improve the score.
+
+For this reason, the best parameter set must be retained rather
+than using the final iteration by default. Without this step,
+the LDO and bandgap results would have been worse than their
+best recorded designs.
+
+\section{Conclusion}
+
+The optimization loop increased the number of satisfied
+specifications from 20/31 to 28/31. The mean normalised scores
+also improved, with the final circuit scores ranging from
+0.95 to 1.00. The ring oscillator and comparator met all
+their specifications.
+
+The remaining violations are linked to circuit-level trade-offs.
+The LDO still has insufficient phase margin after improving
+its transient response. The bandgap reference misses its
+noise and line-regulation limits, which are associated with
+flicker noise and the offset of its single-stage amplifier.
+Both cases would benefit more from structural changes than
+from further parameter sizing.
+
+The results also have some limitations. Most metrics were
+measured at a single corner of \SI{27}{\celsius}. The ring
+oscillator and bandgap temperature sweep were exceptions.
+No mismatch Monte Carlo simulations were performed, so the
+reported comparator offset is systematic-only.
+
+Finally, the reward function does not account for design
+margin once a specification passes. This explains why some
+runs moved away from their best designs and why the
+comparator stopped improving after reaching a score of 1.0.
+A revised objective should include margin-based terms and
+penalties for violating critical constraints.
+
+\end{document}
