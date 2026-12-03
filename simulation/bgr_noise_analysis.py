@@ -76,10 +76,8 @@ Vsup vin 0 DC {bgr_specs.vin_nominal} AC 1
 
     netlist = str(circuit)
 
-    # ngspice CLI rather than PySpice's shared library: libngspice-41
-    # fails the run once the operating point has needed gmin stepping.
-    # The integrated noise totals live in the noise2 plot, so they are
-    # printed and parsed from stdout rather than written with wrdata.
+    # ngspice CLI rather than PySpice's shared library: libngspice 41
+    # aborts after gmin stepping on this netlist, the CLI (47) does not.
 
     netlist += f"""
 .temp {temperature}

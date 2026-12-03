@@ -36,15 +36,8 @@ def ldo_loop_gain(
     corner='tt'
 ):
 
-    # Middlebrook-style loop break: the 1 GH inductor closes the loop at
-    # DC so the operating point is the real one, and the 1 GF capacitor
-    # injects the AC test signal at the amplifier input. The loop
-    # transmission is then -v(fb_div)/v(fb_amp).
-    #
-    # Run through the ngspice CLI, not PySpice's shared library: the
-    # closed regulation loop needs gmin stepping for its operating
-    # point, and libngspice-41 (what PySpice binds to here) fails the
-    # run right after gmin stepping completes.
+    # Middlebrook-style loop break: the 1 GH inductor closes the loop at DC,
+    # the 1 GF capacitor injects the AC stimulus.
 
     circuit = Circuit("LDO Loop Gain")
 

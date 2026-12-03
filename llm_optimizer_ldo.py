@@ -23,11 +23,8 @@ from openai import OpenAI, APIError
 
 import core
 
-# vars(core) carries core's own __name__ and __file__, so splatting it into
-# this module's globals would overwrite them -- which silently makes
-# `__name__ == "__main__"` false and stops the script from running at all.
-# (That is why the original llm_optimizer.py calls run() unguarded.)
-# Save and restore them around the update.
+# vars(core) carries core's own __name__ and __file__; splatting them in
+# would break the `__main__` guard, so save and restore them.
 _MODULE_NAME = __name__
 _MODULE_FILE = __file__
 

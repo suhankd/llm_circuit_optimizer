@@ -6,13 +6,8 @@ class comparator_specs:
 
     vdd_nominal = 1.2
 
-    # The brief did not specify an input common mode. vdd/2 = 0.6 V
-    # leaves the sky130 NMOS input pair only ~0.1 V of overdrive at a
-    # 1.2 V supply, and the latch then never regenerates: measured
-    # max differential output was 23 mV over a whole 1 ns evaluate
-    # phase. 0.8 V gives workable overdrive while keeping the tail and
-    # input devices in saturation (measured 474 ps delay at the default
-    # sizing, 251 ps with wider devices).
+    # The brief set no input common mode. 0.8 V is the lowest measured value
+    # at which the latch regenerates reliably; vdd/2 leaves it undecided.
     vcm = 0.8
 
     vin_diff = 10e-3

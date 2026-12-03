@@ -34,18 +34,8 @@ def ota_frequency_response(
     corner='tt'
 ):
 
-    # Open-loop gain with the DC loop closed through a 1 GH inductor:
-    # that keeps the operating point at vcm without needing an
-    # impossibly precise input offset, while at AC the inverting input
-    # is grounded through the 1 GF capacitor.
-    #
-    # Run through the ngspice CLI rather than PySpice's shared library:
-    # closing this loop puts the OTA in its high-gain region, the
-    # operating point then needs gmin stepping, and the libngspice-41
-    # that PySpice binds to fails the run immediately after gmin
-    # stepping completes. The CLI (ngspice 47) handles it, and this is
-    # the same .control + wrdata route the equaliser's hd3_analysis and
-    # eye_analysis already use.
+    # Open-loop gain with the DC loop closed through a 1 GH inductor and the
+    # AC stimulus injected through a 1 GF capacitor.
 
     if Vdd is None:
         Vdd = ota_specs.vdd_nominal

@@ -78,9 +78,8 @@ Vsup vin 0 DC {bgr_specs.vin_nominal} AC 1
 
     netlist = str(circuit)
 
-    # ngspice CLI rather than PySpice's shared library: the bandgap's
-    # regulation loop needs gmin stepping, which libngspice-41 does not
-    # survive.
+    # ngspice CLI rather than PySpice's shared library: libngspice 41
+    # aborts after gmin stepping on this netlist, the CLI (47) does not.
 
     netlist += f"""
 .temp {temperature}

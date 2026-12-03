@@ -1,20 +1,8 @@
 #!/bin/bash
-# Single entry point for the sky130A LLM optimization study.
-#
-# Does what is still outstanding and nothing else:
-#   1. refuses to start while another study is running. Two copies of
-#      main.py write the same evaluation/params_*.py and the same
-#      *_plots/ files, which is what destroyed the ring-oscillator
-#      baseline plots on 2026-12-02.
-#   2. snapshots the starting parameters into baselines/ once, so a reset
-#      never depends on final_results/ -- collect_plots.sh rm -rf's that.
-#   3. runs the LLM loop only for circuits that are not already finished.
-#   4. runs the ring-oscillator PVT sweep if it is missing.
-#   5. collects the deliverables into final_results/.
-#
-# Only ro, comparator, ldo and bgr are touched. The equalizer and the OTA
-# are never run, and their params, netlists and plot directories are never
-# read or written.
+# Single entry point for the sky130A study: runs whatever is outstanding
+# and nothing else. Refuses to start while another study is running, since
+# two copies of main.py write the same params and plot files. Touches only
+# ro, comparator, ldo and bgr -- never the equalizer or the OTA.
 #
 # Usage:
 #   ./run_all.sh                  # finish what is outstanding, 50 iterations
@@ -23,8 +11,7 @@
 #   ./run_all.sh --redo bgr ldo   # rerun named circuits (archives them first)
 #   ./run_all.sh --collect-only   # skip the loop, just PVT + collection
 #
-# Detach a long run so a closing terminal cannot kill it:
-#   setsid nohup ./run_all.sh > /dev/null 2>&1 < /dev/null &
+# Detach:  setsid nohup ./run_all.sh > /dev/null 2>&1 < /dev/null &
 
 set -u
 
@@ -88,9 +75,8 @@ except Exception:
 PYEOF
 }
 
-# Iteration a circuit is currently on, read from the newest study log.
-# history.json is only written when a loop *ends*, so it reports 0 for a
-# circuit that is halfway through -- which once hid a 16-minute API stall.
+# Iteration a circuit is on now, from the newest log. history.json is only
+# written when a loop ends, so it reports 0 for one halfway through.
 live_iteration() {
     local pat log n
     case "$1" in
@@ -170,9 +156,8 @@ fi
 
 # ----------------------------------------------------------------- guard ----
 
-# Two guards. flock stops a second run_all.sh; the pgrep stops a main.py
-# started any other way (a bare ./run_study.sh, for instance, whose default
-# arguments are 20 iterations *including the OTA*).
+# flock stops a second run_all.sh; pgrep stops a main.py started any other
+# way, such as a bare ./run_study.sh with its 20-iteration OTA defaults.
 exec 9> "$LOCK"
 if ! flock -n 9; then
     echo "error: another run_all.sh holds $LOCK. Nothing started." >&2
@@ -206,9 +191,8 @@ LOG="study_$(date +%Y%m%d_%H%M%S).log"
 
 # ------------------------------------------------------------- baselines ----
 
-# The canonical starting point for each circuit, captured once. A circuit
-# that has already run has it in <c>_plots/params_initial.py; one that has
-# not still has it live in evaluation/.
+# Canonical starting point per circuit, captured once: from params_initial.py
+# if the circuit has run, otherwise from the live file in evaluation/.
 mkdir -p baselines
 for c in "${CIRCUITS[@]}"; do
     dst="baselines/params_${c}.py"
@@ -247,10 +231,8 @@ if [ "$MODE" != collect ]; then
         if [ "$n" -ge "$ITERATIONS" ]; then
             echo "skip $c: already $n/$ITERATIONS iterations"
         elif [ "$n" -gt 0 ] && [ -f "${c}_plots/params_best.py" ]; then
-            # Finished short of the budget and closed out deliberately --
-            # the bandgap stopped at 39/50 when the host crashed and its
-            # record was recovered. Rerunning would overwrite it, so that
-            # now takes an explicit --redo.
+            # Closed out short of the budget on purpose: rerunning would
+            # overwrite the recovered record, so that takes an explicit --redo.
             echo "skip $c: closed out at $n/$ITERATIONS"
             echo "      (use --redo $c to start it over from baseline)"
         else
@@ -259,11 +241,9 @@ if [ "$MODE" != collect ]; then
     done
 fi
 
-# A circuit in TODO runs from iteration 1, so it must start from the
-# documented baseline. An interrupted loop leaves evaluation/params_<c>.py
-# holding some mid-trajectory point; starting there would make the
-# initial-vs-final comparison meaningless. Archive whatever partial output
-# exists, then reset.
+# A circuit in TODO restarts from iteration 1, so it must start from the
+# baseline: an interrupted loop leaves a mid-trajectory params file behind,
+# which would make the initial-vs-final comparison meaningless.
 for c in ${TODO[@]+"${TODO[@]}"}; do
     [ -f "baselines/params_${c}.py" ] || continue
     cmp -s "baselines/params_${c}.py" "evaluation/params_${c}.py" && continue
@@ -293,9 +273,8 @@ fi
 
 # --------------------------------------------------------- repair params ----
 
-# main.py restores the best-scoring parameters when a loop ends. If the live
-# file has since drifted from the recorded best, put the best back, so the
-# params in evaluation/ match the study result.
+# main.py restores the best-scoring params when a loop ends; if the live file
+# has drifted since, put the best back so evaluation/ matches the result.
 for c in "${CIRCUITS[@]}"; do
     b="${c}_plots/params_best.py"
     l="evaluation/params_${c}.py"

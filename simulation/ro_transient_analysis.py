@@ -84,9 +84,8 @@ Vsup vdd 0 DC {Vdd}
 
     netlist = str(circuit)
 
-    # .ic breaks the metastable all-stages-equal operating point so the
-    # ring actually starts; it is released once the transient begins,
-    # which is what makes the startup time measurable.
+    # .ic breaks the metastable all-stages-equal bias so the ring starts;
+    # it is released once the transient begins.
 
     netlist += f"""
 .temp {temperature}

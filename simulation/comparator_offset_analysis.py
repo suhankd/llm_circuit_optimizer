@@ -49,11 +49,8 @@ def comparator_offset_analysis(
     corner='tt'
 ):
 
-    # Systematic input-referred offset: bisect on the input
-    # differential until the decision flips. This is deterministic.
-    # Random (mismatch-driven) offset would need Monte Carlo with
-    # mc_mm_switch enabled, which would not be reproducible, so it is
-    # deliberately not part of this metric.
+    # Systematic input-referred offset, found by bisecting the input
+    # differential until the decision flips. Matched netlist: no mismatch.
 
     kwargs = dict(
         W_clk=W_clk,

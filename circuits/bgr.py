@@ -2,31 +2,12 @@ import core
 globals().update(vars(core))
 
 # Current-mode (Banba) bandgap reference.
-#
-#   I_branch = Vbe/R2 + VT*ln(N)/R1      (CTAT + PTAT)
-#   vref     = R3 * I_branch
-#
-# so 1.2 V is reachable from a 1.8 V supply even though the sky130
-# substrate PNP only gives a ~0.7 V Vbe.
-#
-# The amplifier forces na = nb. nb is the PTAT-branch node and must drive
-# the diode side of the amplifier: that is the polarity for which an
-# increase in mirror current is corrected downwards.
-#
-# Startup devices are deliberately NOT exposed as optimisation parameters
-# so the optimiser cannot break startup.
 
 class bgr(SubCircuitFactory):
 
     NAME = 'bgr'
 
-    NODES = (
-        'vin',
-        'vref',
-        'na',
-        'nb',
-        'pg'
-    )
+    NODES = ('vin', 'vref', 'na', 'nb', 'pg')
 
     def __init__(
         self,
@@ -49,9 +30,7 @@ class bgr(SubCircuitFactory):
 
         super().__init__()
 
-        # -----------------------------------------------------
         # PMOS MIRROR (three equal branches)
-        # -----------------------------------------------------
 
         self.raw_spice += pfet(
             'p1',
@@ -86,12 +65,8 @@ class bgr(SubCircuitFactory):
             nf=4
         )
 
-        # -----------------------------------------------------
-        # PNP CORE
-        #
-        # Q1 single, Q2 N_pnp-times larger -> dVbe = VT*ln(N)
+        # PNP CORE Q1 single, Q2 N_pnp-times larger -> dVbe = VT*ln(N)
         # across R1.
-        # -----------------------------------------------------
 
         self.raw_spice += pnp(
             'q1',
@@ -119,9 +94,7 @@ class bgr(SubCircuitFactory):
                 'ne2'
             )
 
-        # -----------------------------------------------------
         # CTAT RESISTORS AND OUTPUT RESISTOR
-        # -----------------------------------------------------
 
         self.R(
             '2a',
@@ -144,12 +117,7 @@ class bgr(SubCircuitFactory):
             R3
         )
 
-        # -----------------------------------------------------
-        # ERROR AMPLIFIER
-        #
-        # NMOS input pair, PMOS mirror load, output = pg.
-        # nb -> diode side, na -> mirror-output side.
-        # -----------------------------------------------------
+        # ERROR AMPLIFIER NMOS input pair, PMOS mirror load, output = pg.
 
         self.raw_spice += nfet(
             'a1',
@@ -224,9 +192,7 @@ class bgr(SubCircuitFactory):
             Ibias
         )
 
-        # -----------------------------------------------------
         # COMPENSATION
-        # -----------------------------------------------------
 
         self.C(
             'c',
@@ -242,22 +208,8 @@ class bgr(SubCircuitFactory):
             Cref
         )
 
-        # -----------------------------------------------------
-        # STARTUP CIRCUIT  (fixed sizes)
-        #
-        # na = 0 at power-up -> su is pulled high -> pg is pulled
-        # down -> the mirror conducts. Once na reaches a Vbe the
-        # sense device pulls su low and the kick device releases.
-        #
-        # The pull-up/sense ratio is deliberately lopsided. With a
-        # W=1/L=8 pull-up against a W=4/L=0.5 sense device, v(su)
-        # measured 50 mV at 100 C but 364 mV at 125 C and 411 mV at
-        # 127 C: the kick device started conducting again and pushed
-        # vref from 1176 mV to 1199 mV at 125 C and 1232 mV at 127 C,
-        # which on its own tripled the apparent temperature
-        # coefficient. A much weaker pull-up and a much stronger
-        # sense device keep su near ground across the whole range.
-        # -----------------------------------------------------
+        # STARTUP CIRCUIT (fixed sizes) na = 0 at power-up -> su is pulled
+        # high -> pg is pulled down -> the mirror conducts.
 
         self.raw_spice += pfet(
             'su1',

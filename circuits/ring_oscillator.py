@@ -2,27 +2,12 @@ import core
 globals().update(vars(core))
 
 # Five-stage CMOS ring oscillator.
-#
-# A minimum-size sky130 inverter ring runs far above 500 MHz, so the
-# stage load capacitance Cload is an explicit design variable: the
-# optimiser trades Cload against Wn/Wp/L to land on the target
-# frequency at the lowest power.
-#
-# Every stage output out1..out5 is brought out so the transient
-# testbench can pick a tap and measure per-stage delay.
 
 class ring_oscillator(SubCircuitFactory):
 
     NAME = 'ring_oscillator'
 
-    NODES = (
-        'vdd',
-        'out1',
-        'out2',
-        'out3',
-        'out4',
-        'out5'
-    )
+    NODES = ('vdd', 'out1', 'out2', 'out3', 'out4', 'out5')
 
     def __init__(
         self,

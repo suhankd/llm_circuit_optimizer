@@ -2,12 +2,6 @@ import math
 import re
 
 # Parameter-bound and netlist sanity checks.
-#
-# The LLM rewrites the params file wholesale, so every iteration the new
-# values are checked against the bounds declared in the matching specs
-# file before any SPICE run is attempted. Netlists are checked for the
-# failure modes that sky130 + ngspice turn into silent wrong answers
-# rather than hard errors.
 
 INT_PARAMS = ("nf_pass", "M_pass", "N_pnp", "n_stages")
 

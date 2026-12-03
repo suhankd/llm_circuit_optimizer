@@ -2,21 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # Initial-versus-optimised metric report.
-#
-# Each circuit's *_report_rows() turns its metrics dicts into a common
-# row format; metric_report() prints the comparison table and draws the
-# normalised-score bar chart. Nothing here runs SPICE or derives a
-# metric — the extraction stays in the per-circuit simulation modules.
-#
-# Row format:
-#   metric  : display name
-#   unit    : display unit
-#   scale   : multiply the raw SI value by this for display
-#   initial : raw value before optimisation
-#   final   : raw value after optimisation
-#   target  : raw spec value
-#   better  : "higher", "lower", "target" or "bool"
-#   tol     : only for "target" — raw tolerance used for scoring
 
 EPS = 1e-18
 
@@ -48,11 +33,8 @@ def _score(value, target, better, tol=None):
 
 def _meets(value, target, better, tol=None):
 
-    # Whether the spec is met, as the brief states it. This is NOT _score:
-    # for better="target" the score ramps linearly to 1.0 only at exact
-    # equality, so a verdict of "score >= 1.0" marked a 500.000 MHz
-    # oscillator against a 500 MHz target as FAIL while the 0.0003 %
-    # frequency-error row on the same run read PASS.
+    # Whether the spec is met, as the brief states it. Not _score, whose
+    # target-type ramp reaches 1.0 only at exact equality.
 
     if better == "bool":
         return bool(value)
@@ -437,10 +419,7 @@ def ro_report_rows(initial, final):
 
 def convergence_plot(circuit, history, save_path=None, json_path=None):
 
-    # Reward against iteration. The 5-iteration pilot showed the loop can
-    # diverge (the OTA fell from 0.914 to 0.437, ending with less DC gain
-    # than it started with), so the trajectory matters as much as the
-    # final number and the best iteration is marked explicitly.
+    # Reward against iteration.
 
     if not history:
         print(f"[convergence_plot] {circuit}: empty history, nothing to plot")

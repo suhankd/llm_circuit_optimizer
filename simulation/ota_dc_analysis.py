@@ -34,9 +34,7 @@ def ota_dc_analysis(
     corner='tt'
 ):
 
-    # Unity-gain buffer swept over the whole rail. The region where the
-    # buffer still tracks its input to within swing_tolerance defines
-    # the usable output swing; the supply current at vcm gives power.
+    # Unity-gain buffer swept over the whole rail.
 
     if Vdd is None:
         Vdd = ota_specs.vdd_nominal
@@ -134,9 +132,6 @@ wrdata {data_file} v(vout) i(Vsup)
     iin = np.abs(data[:, 2])
 
     # Tracking needs BOTH a small error and a unity incremental slope.
-    # Near either rail the saturated output happens to sit close to the
-    # input, so an error-only test would count the saturated region as
-    # usable swing and report the full rail.
 
     slope = np.gradient(vout, vin)
 

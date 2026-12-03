@@ -34,11 +34,8 @@ from pathlib import Path
 
 import core
 
-# vars(core) carries core's own __name__ and __file__, so splatting it into
-# this module's globals would overwrite them -- which silently makes
-# `__name__ == "__main__"` false and stops the script from running at all.
-# (That is why the original llm_optimizer.py calls run() unguarded.)
-# Save and restore them around the update.
+# vars(core) carries core's own __name__ and __file__; splatting them in
+# would break the `__main__` guard, so save and restore them.
 _MODULE_NAME = __name__
 _MODULE_FILE = __file__
 
@@ -151,9 +148,7 @@ def snapshot(params_file, plots_dir, label):
     return target
 
 
-# ---------------------------------------------------------------------
 # Circuit 1 — equaliser (reference implementation, unmodified)
-# ---------------------------------------------------------------------
 
 def run_equalizer(args):
 
@@ -185,9 +180,7 @@ def run_equalizer(args):
     return None
 
 
-# ---------------------------------------------------------------------
 # Circuit 2 — LDO
-# ---------------------------------------------------------------------
 
 def run_ldo(args):
 
@@ -257,9 +250,7 @@ def run_ldo(args):
     )
 
 
-# ---------------------------------------------------------------------
 # Circuit 3 — bandgap reference
-# ---------------------------------------------------------------------
 
 def run_bgr(args):
 
@@ -317,9 +308,7 @@ def run_bgr(args):
     )
 
 
-# ---------------------------------------------------------------------
 # Circuit 4 — two-stage OTA
-# ---------------------------------------------------------------------
 
 def run_ota(args):
 
@@ -377,9 +366,7 @@ def run_ota(args):
     )
 
 
-# ---------------------------------------------------------------------
 # Circuit 5 — StrongARM comparator
-# ---------------------------------------------------------------------
 
 def run_comparator(args):
 
@@ -437,9 +424,7 @@ def run_comparator(args):
     )
 
 
-# ---------------------------------------------------------------------
 # Circuit 6 — five-stage ring oscillator
-# ---------------------------------------------------------------------
 
 def run_ro(args):
 

@@ -11,10 +11,8 @@ import subprocess
 import numpy as np
 import matplotlib.pyplot as plt
 
-# The settling window is deliberately much longer than the 100 ns spec:
-# a window only as long as the spec censors the metric at the window
-# length, so the optimiser could not tell a 101 ns settling from a
-# 500 ns one.
+# The settling window is deliberately far longer than the 100 ns spec, so a
+# slow settle is measured rather than censored at the window length.
 T_DELAY = 5e-9
 T_EDGE = 100e-12
 T_HIGH = 295e-9

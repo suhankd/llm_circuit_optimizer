@@ -30,16 +30,8 @@ def comparator_input_referred_noise(
     corner='tt'
 ):
 
-    # A clocked comparator has no small-signal operating point while
-    # the latch is regenerating, so the noise of the integrating phase
-    # is measured instead: the clock is held high and the two outputs
-    # are forced to a fixed DC level, which breaks the positive
-    # feedback and leaves the input pair driving dp/dn as a cascode
-    # amplifier. The .noise run then uses exactly the same
-    # input-referral convention as the equaliser's noise_analysis.
-    #
-    # This is an approximation of the full time-varying noise, and the
-    # integration band is set from the regeneration time constant.
+    # A clocked comparator has no small-signal operating point while the latch
+    # regenerates, so the integrating phase is what gets measured.
 
     if Vdd is None:
         Vdd = comparator_specs.vdd_nominal
@@ -93,10 +85,8 @@ Vdiff vinn vinp DC 0 AC 1
 
     netlist = str(circuit)
 
-    # ngspice CLI rather than PySpice's shared library: libngspice-41
-    # fails the run once the operating point has needed gmin stepping.
-    # The integrated noise totals live in the noise2 plot, so they are
-    # printed and parsed from stdout rather than written with wrdata.
+    # ngspice CLI rather than PySpice's shared library: libngspice 41
+    # aborts after gmin stepping on this netlist, the CLI (47) does not.
 
     netlist += f"""
 .temp {temperature}

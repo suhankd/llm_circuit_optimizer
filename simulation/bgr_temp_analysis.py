@@ -28,10 +28,8 @@ def bgr_temp_analysis(
     corner='tt'
 ):
 
-    # The temperature coefficient comes from a real sweep: one ngspice
-    # run per temperature with .temp at netlist top level. Putting .temp
-    # inside a .control block does not take effect, so it must not be
-    # done here.
+    # TC comes from a real sweep, one ngspice run per temperature: .temp
+    # inside .control is silently ignored and leaves every point at 27 C.
 
     kwargs = dict(
         W_mir=W_mir,

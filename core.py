@@ -65,13 +65,9 @@ def pfet(name, drain, gate, source, bulk, W=1, L=0.15, nf=1):
 
 
 # Vertical substrate PNP (sky130 has no npn/pnp PySpice primitive).
-# Pin order of the PDK subcircuit is Collector Base Emitter, and the
-# collector is the substrate, so it has to be tied to gnd.
-#
-# Area ratios are built from parallel instances rather than m= on the X
-# line: the subcircuit's own mult parameter only scales mismatch terms,
-# not geometry, so an ignored multiplier would silently remove the PTAT
-# term instead of raising an error.
+# Pin order is Collector Base Emitter and the collector is the substrate,
+# so it must be tied to gnd. Area ratios use parallel instances: the
+# subcircuit's own mult parameter scales mismatch only, not geometry.
 PNP_DEVICE = "sky130_fd_pr__pnp_05v5_W3p40L3p40"
 
 
